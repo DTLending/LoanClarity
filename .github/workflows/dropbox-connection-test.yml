@@ -1,0 +1,49 @@
+name: Test Dropbox connection
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  connection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify Dropbox credentials without uploading files
+        env:
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        shell: python
+        run: |
+          import os, json, urllib.request, urllib.parse, urllib.error, sys
+          names = ["DROPBOX_APP_KEY", "DROPBOX_APP_SECRET", "DROPBOX_REFRESH_TOKEN"]
+          if any(not os.environ.get(n, "").strip() for n in names):
+              print("::error::A required Dropbox repository secret is missing.")
+              sys.exit(1)
+          stage = "credential exchange"
+          try:
+              body = urllib.parse.urlencode({
+                  "grant_type": "refresh_token",
+                  "client_id": os.environ[names[0]].strip(),
+                  "client_secret": os.environ[names[1]].strip(),
+                  "refresh_token": os.environ[names[2]].strip()
+              }).encode()
+              req = urllib.request.Request("https://api.dropboxapi.com/oauth2/token", data=body)
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  token = json.load(response)["access_token"]
+              stage = "account verification"
+              req = urllib.request.Request(
+                  "https://api.dropboxapi.com/2/users/get_current_account",
+                  data=b"null",
+                  headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  account = json.load(response)
+              if account.get("email", "").lower() != "mitch@distinction.team":
+                  print("::error::Credentials work but belong to a different Dropbox account. Stop and verify the backup account.")
+                  sys.exit(1)
+              print("SUCCESS: Dropbox credentials and expected account verified. No files uploaded or changed.")
+          except urllib.error.HTTPError as error:
+              print("::error::Dropbox " + stage + " failed (HTTP " + str(error.code) + "). No secret values are displayed.")
+              sys.exit(1)
+          except Exception:
+              print("::error::Dropbox " + stage + " could not complete. No secret values are displayed.")
+              sys.exit(1)
