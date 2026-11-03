@@ -121,7 +121,23 @@ jobs:
               try:
                   main()
               except urllib.error.HTTPError as error:
-                  print("::error::" + stage + " failed (HTTP " + str(error.code) + "). No credentials are displayed. No automatic retry.")
+                  # Classify the response locally; never print raw responses or credentials.
+                  detail = error.read(16384).decode("utf-8", errors="replace").lower()
+                  reason = "Unclassified Dropbox request error."
+                  if "missing_scope" in detail or "required scope" in detail or "required_scope" in detail:
+                      reason = "Dropbox permission missing from this authorization. Stop; do not bypass."
+                  elif "invalid_root" in detail or "namespace" in detail:
+                      reason = "Dropbox rejected the configured folder namespace."
+                  elif "no_permission" in detail or "no_write_permission" in detail:
+                      reason = "Dropbox denied access to the configured folder. Stop; do not bypass."
+                  elif "path/not_found" in detail:
+                      reason = "The configured destination folder was not found."
+                  elif "invalid_access_token" in detail or "expired_access_token" in detail:
+                      reason = "Dropbox rejected the access token."
+                  elif "app folder" in detail or "app_folder" in detail:
+                      reason = "Dropbox app access is restricted to its app folder."
+                  print("::error::" + stage + " failed (HTTP " + str(error.code) + "). " + reason)
+                  print("No credentials or raw error response are displayed.")
                   sys.exit(1)
               except Exception:
                   print("::error::" + stage + " failed. No credentials are displayed. Review configuration before retrying.")
