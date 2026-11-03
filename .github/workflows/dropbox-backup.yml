@@ -1,0 +1,129 @@
+name: Back up Loan Clarity to Dropbox
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Archive approved source files and verify Dropbox backup
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        shell: python
+        run: |
+          import os, json, io, zipfile, hashlib, base64, datetime, re
+          import urllib.request, urllib.parse, urllib.error, sys
+          
+          FILES = [
+              ".openai/hosting.json", "dist/app.js", "dist/guide.js", "dist/index.html",
+              "dist/le-sections.js", "dist/model.js", "dist/setup.js", "dist/style.css",
+              "dist/template-editor.js", "dist/templates.js", "test-copy.cjs",
+              "test-mn-purchase.cjs", "test-model.cjs", "test-template-selection.cjs",
+              "test-templates.cjs", "test-title.cjs",
+              ".github/workflows/dropbox-backup.yml",
+          ]
+          FOLDER = "/Loan Clarity/Loan-Clarity-Handoff/Source"
+          ROOT = json.dumps({".tag": "namespace_id", "namespace_id": "7200342032"})
+          stage = "configuration"
+          
+          def request(url, body=None, headers=None):
+              req = urllib.request.Request(url, data=body, headers=headers or {})
+              with urllib.request.urlopen(req, timeout=60) as response:
+                  return json.load(response)
+          
+          def content_hash(data):
+              blocks = [hashlib.sha256(data[i:i+4194304]).digest()
+                        for i in range(0, len(data), 4194304)]
+              return hashlib.sha256(b"".join(blocks)).hexdigest()
+          
+          def main():
+              global stage
+              for name in ("DROPBOX_APP_KEY", "DROPBOX_APP_SECRET", "DROPBOX_REFRESH_TOKEN", "GH_TOKEN"):
+                  if not os.environ.get(name, "").strip():
+                      raise ValueError("Missing configuration")
+              sha = os.environ["GITHUB_SHA"]
+              if not re.fullmatch(r"[0-9a-f]{40}", sha):
+                  raise ValueError("Invalid commit")
+              if os.environ["GITHUB_REPOSITORY"] != "DTLending/LoanClarity":
+                  raise ValueError("Wrong repository")
+              if os.environ["GITHUB_REF"] != "refs/heads/main":
+                  raise ValueError("Only main is allowed")
+              stage = "source archive"
+              archive = io.BytesIO()
+              manifest = {"commit": sha, "files": {}, "scope": "Source and built-in templates only; no saved comparisons or browser-only templates."}
+              gh_headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                            "Accept": "application/vnd.github+json", "User-Agent": "LoanClarity-Backup"}
+              with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
+                  for path in FILES:
+                      url = "https://api.github.com/repos/DTLending/LoanClarity/contents/" + urllib.parse.quote(path) + "?ref=" + sha
+                      item = request(url, headers=gh_headers)
+                      if item.get("type") != "file" or item.get("encoding") != "base64":
+                          raise ValueError("Unexpected source file")
+                      data = base64.b64decode(item["content"])
+                      if len(data) != item["size"] or len(data) > 5000000:
+                          raise ValueError("Unexpected source size")
+                      z.writestr(path, data)
+                      manifest["files"][path] = hashlib.sha256(data).hexdigest()
+                  z.writestr("BACKUP-MANIFEST.json", json.dumps(manifest, indent=2))
+              data = archive.getvalue()
+              if len(data) > 100000000:
+                  raise ValueError("Archive too large")
+              stage = "Dropbox credential exchange"
+              token = request("https://api.dropboxapi.com/oauth2/token", urllib.parse.urlencode({
+                  "grant_type": "refresh_token",
+                  "client_id": os.environ["DROPBOX_APP_KEY"].strip(),
+                  "client_secret": os.environ["DROPBOX_APP_SECRET"].strip(),
+                  "refresh_token": os.environ["DROPBOX_REFRESH_TOKEN"].strip(),
+              }).encode())["access_token"]
+              headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
+              stage = "Dropbox account verification"
+              account = request("https://api.dropboxapi.com/2/users/get_current_account", b"null", headers)
+              if account.get("email", "").lower() != "mitch@distinction.team":
+                  raise ValueError("Wrong Dropbox account")
+              headers["Dropbox-API-Path-Root"] = ROOT
+              stage = "Dropbox destination verification"
+              folder = request("https://api.dropboxapi.com/2/files/get_metadata",
+                               json.dumps({"path": FOLDER}).encode(), headers)
+              if folder.get(".tag") != "folder" or folder.get("id") != "id:M9uuiU-ZdswAAAAAAANR-Q":
+                  raise ValueError("Wrong destination folder")
+              stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d-%H%M%S")
+              run = os.environ["GITHUB_RUN_ID"]
+              attempt = os.environ["GITHUB_RUN_ATTEMPT"]
+              if not run.isdigit() or not attempt.isdigit():
+                  raise ValueError("Invalid run identifier")
+              name = f"Loan-Clarity-Backup-{stamp}-{sha[:8]}-{run}-{attempt}.zip"
+              path = FOLDER + "/" + name
+              digest = content_hash(data)
+              stage = "Dropbox upload (no overwrite)"
+              upload_headers = {"Authorization": "Bearer " + token,
+                                "Content-Type": "application/octet-stream",
+                                "Dropbox-API-Path-Root": ROOT,
+                                "Dropbox-API-Arg": json.dumps({"path": path, "mode": "add",
+                                    "autorename": False, "strict_conflict": True, "content_hash": digest})}
+              result = request("https://content.dropboxapi.com/2/files/upload", data, upload_headers)
+              stage = "uploaded backup integrity verification"
+              if result.get("content_hash") != digest or result.get("size") != len(data) or result.get("name") != name:
+                  raise ValueError("Backup verification failed")
+              print("SUCCESS: " + name + " (" + str(len(data)) + " bytes); Dropbox content hash verified.")
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+                  summary.write("## Dropbox backup verified\n\nFile: " + name + "\n\nCommit: " + sha +
+                                "\n\nSource and built-in templates only. Saved comparisons and browser-only custom templates are excluded. Existing backups were not changed.\n")
+          
+          if __name__ == "__main__":
+              try:
+                  main()
+              except urllib.error.HTTPError as error:
+                  print("::error::" + stage + " failed (HTTP " + str(error.code) + "). No credentials are displayed. No automatic retry.")
+                  sys.exit(1)
+              except Exception:
+                  print("::error::" + stage + " failed. No credentials are displayed. Review configuration before retrying.")
+                  sys.exit(1)
+          
