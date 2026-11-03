@@ -1,0 +1,50 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const nodes={};
+const get=id=>nodes[id]??={value:'',innerHTML:'',open:false,style:{setProperty(){}},handlers:{},addEventListener(k,f){this.handlers[k]=f},insertAdjacentHTML(_,html){this.innerHTML=html+this.innerHTML},querySelectorAll(){return []},scrollIntoView(){}};
+const stored=new Map();
+const c={Intl,Date,structuredClone,console,document:{getElementById:get},location:{hash:''},localStorage:{getItem(k){return stored.get(k)||null},setItem(k,v){stored.set(k,v)}},addEventListener(){},confirm:()=>true};c.window=c;vm.createContext(c);
+for(const f of ['model.js','le-sections.js','templates.js','app.js','template-editor.js'])vm.runInContext(fs.readFileSync('dist/'+f,'utf8'),c);
+const run=s=>vm.runInContext(s,c);
+function click(id){get('templateEditor').handlers.click({target:{closest(){return {dataset:{openTemplate:id}}}}});}
+click('builtin-mn-purchase');
+assert.equal(run('templateDraft.name'),'MN Purchase');
+assert.equal(run('templateDraft.fees[0].amount'),1395);
+assert.equal(run('templateSourceId'),'builtin-mn-purchase');
+assert.equal(get('teDelete').disabled,false);
+assert(get('teWorkspace').innerHTML.includes('Selected: MN Purchase'));
+assert(get('teList').innerHTML.includes('aria-pressed="true"'));
+get('teApplyTarget').value='all';run('applyManagedTemplate()');
+assert.equal(run('state.scenarios[0].fees[0].amount'),1395);
+run("userTemplates.push({id:'custom-test',name:'Saved test',fees:[fee('Appraisal',123)]})");
+click('custom-test');assert.equal(get('teDelete').disabled,false);assert.equal(run('templateDraft.name'),'Saved test');
+run('templateDraft.fees[0].amount=456');assert.equal(run('userTemplates[0].fees[0].amount'),123);
+console.log('Passed: built-in selection/name/highlight, apply without save, custom selection/delete enabled, independent draft fees.');
+function action(id){get('templateEditor').handlers.click({target:{closest(){return {id,dataset:{}}}}});}
+click('builtin-mn');const before=run('JSON.stringify(state.scenarios)');
+action('teDelete');assert(run("allTemplates().some(t=>t.id==='builtin-mn')"));
+action('teCancelDelete');assert(run("allTemplates().some(t=>t.id==='builtin-mn')"));
+action('teDelete');action('teConfirmDelete');assert(!run("allTemplates().some(t=>t.id==='builtin-mn')"));
+assert.equal(run('JSON.stringify(state.scenarios)'),before);
+assert(stored.get('loan-clarity-hidden-builtins-v1').includes('builtin-mn'));
+click('builtin-mn-purchase');action('teDelete');action('teConfirmDelete');
+click('custom-test');action('teDelete');action('teConfirmDelete');assert.equal(run('allTemplates().length'),0);
+assert.equal(get('teDelete').disabled,true);
+action('teRestoreBuiltins');assert.equal(run('allTemplates().length'),2);
+click('builtin-mn');action('teDelete');c.localStorage.setItem=()=>{throw Error('storage blocked')};action('teConfirmDelete');
+assert(run("allTemplates().some(t=>t.id==='builtin-mn')"));
+console.log('Passed: confirmation/cancel, built-in and custom deletion, persistent hidden list, empty-list handling, restoration, storage failure, scenario preservation.');
+c.localStorage.setItem=(k,v)=>stored.set(k,v);
+run("userTemplates.push({id:'custom-refi-test',name:'Refi test',fees:[...prepaidRows(),...escrowRows()]})");
+click('custom-refi-test');
+assert.equal(run('templateDraft.fees[0].mode'),'insurance_months');
+assert.equal(run('templateDraft.fees[0].amount'),12);
+assert.equal(run('userTemplates.find(t=>t.id===\"custom-refi-test\").fees[0].mode'),'insurance_year');
+const escrowBefore=run('JSON.stringify(templateDraft.fees.slice(2))');
+for(const months of [3,0]){
+ for(const index of [0,1])get('templateEditor').handlers.input({target:{dataset:{teIndex:String(index),teKey:'amount'},value:String(months)}});
+ get('teName').value='Refi test';assert.equal(run('saveTemplateDraft()'),true);
+ click('custom-refi-test');assert.equal(run('templateDraft.fees[0].amount'),months);assert.equal(run('templateDraft.fees[1].amount'),months);
+ assert.equal(run('JSON.stringify(templateDraft.fees.slice(2))'),escrowBefore);
+}
+assert(run('validTemplateFees(templateDraft.fees)'));
+console.log('Passed: legacy prepaid insurance unlocked, 3/0 months saved and reopened for both prepaids, escrow unchanged.');

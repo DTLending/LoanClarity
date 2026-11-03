@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const source=fs.readFileSync('dist/templates.js','utf8'),nodes={templateName:{value:'Ancona purchase',focus(){}},templateStatus:{focus(){},scrollIntoView(){}},templateFile:{click(){}}},saved={};
+const original=[{name:'Existing fee',amount:75,mode:'dollars',category:'Loan / third-party',payer:'Borrower',timing:'At closing'}];
+const fee=(name,amount,category='Loan / third-party')=>({name,amount,category,mode:'dollars',payer:'Borrower',timing:'At closing'});
+const ctx={structuredClone,crypto:require('node:crypto').webcrypto,localStorage:{getItem:k=>saved[k]||null,setItem:(k,v)=>saved[k]=v},fee,prepaidRows:()=>[],escrowRows:()=>[],mnFees:()=>[{...fee('MN tax',2.3,'Government fees'),mode:'loan_per_thousand'}],state:{sample:true,scenarios:[{name:'Option one',rate:6.125,points:1,price:400000,fees:structuredClone(original)},{name:'Option two',rate:6.5,points:0,price:450000,fees:structuredClone(original)}]},active:0,$:id=>nodes[id],refresh(){},esc:x=>x,precise:x=>x};vm.createContext(ctx);vm.runInContext(source,ctx);
+vm.runInContext("handleTemplateClick('saveTemplate')",ctx);assert.equal(JSON.parse(saved['dtl-closing-cost-templates-v1'])[0].name,'Ancona purchase');
+ctx.state.scenarios[0].fees[0].amount=999;ctx.active=1;vm.runInContext('applyClosingTemplate(templateSelection)',ctx);assert.equal(ctx.state.scenarios[1].fees[0].amount,75);assert.equal(ctx.state.scenarios[1].rate,6.5);assert.equal(ctx.state.scenarios[1].points,0);assert.equal(ctx.state.scenarios[1].price,450000);assert.equal(ctx.state.scenarios[0].fees[0].amount,999);
+ctx.state.scenarios[1].fees[0].amount=200;vm.runInContext('applyClosingTemplate(templateSelection)',ctx);assert.equal(ctx.state.scenarios[1].fees.length,1);assert.equal(ctx.state.scenarios[1].fees[0].amount,75);vm.runInContext('undoClosingTemplate()',ctx);assert.equal(ctx.state.scenarios[1].fees[0].amount,200);
+vm.runInContext("handleTemplateClick('updateTemplate')",ctx);assert.equal(JSON.parse(saved['dtl-closing-cost-templates-v1'])[0].fees[0].amount,200);
+const fresh={...ctx};vm.createContext(fresh);vm.runInContext(source,fresh);assert.equal(vm.runInContext('userTemplates[0].fees[0].amount',fresh),200);
+vm.runInContext("handleTemplateClick('deleteTemplate')",ctx);assert.equal(JSON.parse(saved['dtl-closing-cost-templates-v1']).length,0);assert.equal(ctx.state.scenarios[1].fees[0].amount,200);
+assert.equal(vm.runInContext("validTemplateFees([{name:'Bad',amount:NaN}])",ctx),false);
+console.log('Passed: template save/reload/update/delete, isolated fee copies, scenario-only application, replacement without duplicates, undo, validation.');
