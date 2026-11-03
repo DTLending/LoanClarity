@@ -124,7 +124,13 @@ jobs:
                   # Classify the response locally; never print raw responses or credentials.
                   detail = error.read(16384).decode("utf-8", errors="replace").lower()
                   reason = "Unclassified Dropbox request error."
-                  if "missing_scope" in detail or "required scope" in detail or "required_scope" in detail:
+                  if "invalid_client" in detail or "invalid client" in detail:
+                      reason = "Dropbox rejected the app key or app secret pairing."
+                  elif "invalid_grant" in detail:
+                      reason = "Dropbox rejected the refresh token for this app (invalid_grant)."
+                  elif "invalid_request" in detail:
+                      reason = "Dropbox rejected the token request format (invalid_request)."
+                  elif "missing_scope" in detail or "required scope" in detail or "required_scope" in detail:
                       reason = "Dropbox permission missing from this authorization. Stop; do not bypass."
                   elif "invalid_root" in detail or "namespace" in detail:
                       reason = "Dropbox rejected the configured folder namespace."
