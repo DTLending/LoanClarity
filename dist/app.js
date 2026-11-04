@@ -109,7 +109,19 @@ function refresh(){renderEditor();renderResults();if(typeof renderGuide==='funct
 function populate(){ensurePropertyExpenses();$('property').innerHTML=state.transaction==='refinance'?'<option>Estimated Home Value</option><option>Loan Options</option>':'<option>Purchase Price</option><option>Loan Options</option>';if(!['Purchase Price','Estimated Home Value','Loan Options'].includes(state.property)){state.previousPropertyLabel=state.property;state.property=/purchase price/i.test(state.property)?'Purchase Price':'Loan Options';}['years','client','property','advisor','date','notes'].forEach(k=>$(k).value=state[k]);refresh();}
 ['client','property','advisor','date','notes'].forEach(k=>$(k).addEventListener('input',e=>{state[k]=e.target.value}));
 $('years').onchange=e=>{if(!e.target.checkValidity()||!e.target.value){e.target.value=state.years;return}state.years=Number(e.target.value);renderResults()};$('baseline').onchange=e=>{state.baseline=Number(e.target.value);renderResults()};
-$('editToggle').onclick=()=>{$('editor').hidden=!$('editor').hidden;$('editToggle').textContent=$('editor').hidden?'Edit scenarios':'Client view'};
+function setClientPreview(enabled){
+ if(enabled&& !$('editor').hidden && !capturePendingScenarioInputs())return;
+ document.body.classList.toggle('client-preview',enabled);
+ $('clientPreview').textContent=enabled?'Exit Client Preview':'Client Preview';
+ $('clientPreview').setAttribute('aria-pressed',String(enabled));
+ if(enabled){$('editor').hidden=true;$('editToggle').textContent='Edit scenarios';renderResults();window.scrollTo({top:0,behavior:'smooth'});}
+ else{$('editor').hidden=false;$('editToggle').textContent='Client view';$('editor').scrollIntoView({block:'start',behavior:'smooth'});}
+}
+$('clientPreview').onclick=()=>setClientPreview(!document.body.classList.contains('client-preview'));
+$('editToggle').onclick=()=>{
+ if(document.body.classList.contains('client-preview'))setClientPreview(false);
+ else{$('editor').hidden=!$('editor').hidden;$('editToggle').textContent=$('editor').hidden?'Edit scenarios':'Client view';}
+};
 function captureScenarioInput(t){
  if(t.readOnly||!t.matches('input')||!t.checkValidity()||(t.type==='number'&&t.value===''))return;
  const s=state.scenarios[active],value=t.type==='number'?Number(t.value):t.value;
