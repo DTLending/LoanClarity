@@ -26,7 +26,7 @@ $('setupForm').onsubmit=e=>{
  const fees=normalizeTemplatePoints(structuredClone(template.fees)),points=fees.filter(isDiscountPoints);
  if(!validTemplateFees(fees)||points.length>1||points.some(f=>f.amount>10)){$('setupError').textContent='This template needs correction. Use a template with at most one discount-points entry from 0 to 10%.';return;}
  const scenarios=names.map(name=>({...structuredClone(defaults[0]),name,transaction:$('setupTransaction').value,refiLoan:0,payoffs:0,points:points.length?points[0].amount:0,fees:configureTitleFees(fees.filter(f=>!isDiscountPoints(f)),$('setupTransaction').value)}));
- state={...state,transaction:$('setupTransaction').value,property:$('setupTransaction').value==='refinance'?'Estimated Home Value':'Purchase Price',client:$('setupClient').value.trim(),date:new Date().toLocaleDateString('en-CA'),notes:'',baseline:0,sample:false,scenarios};active=0;templateSelection=template.id;templateUndo=null;templateMessage='Applied “'+template.name+'” to all '+names.length+' scenarios. Review the loan inputs and fee amounts for each option.';
+ state={...state,propertyExpenses:sharedFromScenario(scenarios[0]),transaction:$('setupTransaction').value,property:$('setupTransaction').value==='refinance'?'Estimated Home Value':'Purchase Price',client:$('setupClient').value.trim(),date:new Date().toLocaleDateString('en-CA'),notes:'',baseline:0,sample:false,scenarios};active=0;templateSelection=template.id;templateUndo=null;templateMessage='Applied “'+template.name+'” to all '+names.length+' scenarios. Review the loan inputs and fee amounts for each option.';
  populate();finishComparisonSetup();
 };
 openComparisonSetup();
