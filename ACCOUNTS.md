@@ -8,6 +8,8 @@
 | `/login` | `dist/login.html` | Everyone |
 | `/reset-password` | `dist/reset-password.html` | Everyone |
 | `/app` | `dist/app.html` | Signed-in loan officers only (this is the original tool, formerly `dist/index.html`) |
+| `/account` | `dist/account.html` | Signed-in: profile, branding, logo, password |
+| `/view#<token>` | rewrite to `/app` (`dist/_redirects`) | Anyone with the link: read-only borrower view |
 
 Accounts run on Supabase Auth (project "Loan Clarity", `qkejzlomzxnwlrdcugbm`).
 Settings live in `dist/auth/config.js`. The Supabase library is bundled in `dist/vendor/` (no outside CDN).
@@ -24,5 +26,12 @@ from the Supabase dashboard (Authentication > Users > Add user / Invite) for tes
 - Supabase Auth URL settings: set Site URL and Redirect URLs to the live domain (needed for confirm/reset emails).
 - Custom email sender (SMTP) so confirmation emails come from loanclarity.com and aren't rate-limited.
 - Real Terms of Service and Privacy Policy pages (the sign-up checkbox refers to them).
-- Phase 2: save comparisons/templates per account in Supabase with row-level security.
-  Until then the `/app` page is hidden behind sign-in in the browser, but the tool's code itself is public static files.
+- The tool's code is public static files (hidden behind sign-in in the browser). The data is protected:
+  every table uses row-level security, so a loan officer can only read or change their own rows.
+
+## Phase 2 (built)
+- `dist/auth/cloud.js` adds to the tool: **Save to account**, **My comparisons** (open, delete, backup file),
+  **Share with borrower**, LO branding from the profile, and closing-cost templates synced to the account.
+- Share links are read-only snapshots, expire after 90 days, can be turned off in My comparisons, and count views.
+  Borrowers load them only through the `get_shared_comparison(token)` database function.
+- Database: `supabase/migrations/` (applied to the Supabase project).
