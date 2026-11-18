@@ -110,24 +110,70 @@
     if (!/^[0-9a-f]{48}$/.test(token)) return fail('The link looks incomplete. Please use the full link your loan officer sent you.');
     const { data, error } = await client.rpc('get_shared_comparison', { share_token: token });
     if (error) return fail('We couldn’t load this comparison right now. Please try again in a moment.');
-    if (!data) return fail('This link has expired or was turned off. Please contact your loan officer for a new one.');
+    if (!data) return fail('This link was turned off. Please contact your loan officer for a new one.');
+    if (!renderShared(data, false)) return fail('This comparison couldn’t be displayed. Please contact your loan officer.');
+    document.documentElement.classList.remove('lc-locked');
+    startLiveUpdates(token, data.version);
+  }
+
+  function renderShared(data, isUpdate) {
     try {
-      const snap = data.snapshot;
-      const st = readComparison({ format: snap.format, state: snap.state });
+      const st = readComparison(data.comparison);
+      const y = window.scrollY;
       try { comparisonStarted = true; $('comparisonSetup').close(); } catch {}
       openState(st);
       setClientPreview(true);
-      branding = snap.branding || null;
+      const b = data.branding || {};
+      branding = { ...b, logo_url: logoUrl(b.logo_path) };
       applyBranding(branding);
-      addBorrowerBar(branding, data.expires_at);
-      document.title = 'Your loan options' + (branding && branding.company_name ? ' | ' + branding.company_name : '') ;
-    } catch { return fail('This comparison couldn’t be displayed. Please contact your loan officer.'); }
-    document.documentElement.classList.remove('lc-locked');
+      addBorrowerBar(branding);
+      setUpdatedStamp(data.updated_at, isUpdate);
+      document.title = 'Your loan options' + (branding.company_name ? ' | ' + branding.company_name : '');
+      if (isUpdate) window.scrollTo(0, y);
+      return true;
+    } catch { return false; }
   }
 
-  function addBorrowerBar(b, expires) {
+  function setUpdatedStamp(iso, justChanged) {
+    let stamp = $('lcUpdated');
+    if (!stamp) {
+      stamp = el('div', { id: 'lcUpdated', class: 'lc-updated', role: 'status', 'aria-live': 'polite' });
+      const anchor = document.querySelector('main');
+      if (anchor) anchor.prepend(stamp);
+    }
+    const when = new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    stamp.textContent = (justChanged ? 'Updated just now by your loan officer · ' : 'Last updated ') + when;
+    stamp.classList.toggle('lc-updated-new', !!justChanged);
+  }
+
+  // Check for changes every 45 seconds while the borrower has the page open.
+  function startLiveUpdates(token, version) {
+    let current = version, busyCheck = false;
+    const check = async () => {
+      if (busyCheck || document.hidden) return;
+      busyCheck = true;
+      try {
+        const { data: v, error } = await client.rpc('get_shared_version', { share_token: token });
+        if (!error && v === null) {
+          const main = document.querySelector('main');
+          if (main) main.replaceChildren(el('section', { class: 'lc-share-missing' }, el('h1', { text: 'This comparison isn’t available' }), el('p', { text: 'Your loan officer turned off this link. Please contact them for an updated comparison.' })));
+          clearInterval(timer); return;
+        }
+        if (!error && v && v !== current) {
+          const { data } = await client.rpc('get_shared_comparison', { share_token: token });
+          if (data && renderShared(data, true)) current = data.version;
+        }
+      } finally { busyCheck = false; }
+    };
+    const timer = setInterval(check, 45000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  }
+
+  function addBorrowerBar(b) {
     const header = document.querySelector('header');
     if (!header) return;
+    const old = header.querySelector('.lc-borrower-bar');
+    if (old) old.remove();
     const contact = el('div', { class: 'lc-contact' });
     if (b && b.full_name) contact.append(el('strong', { text: b.full_name + (b.title ? ', ' + b.title : '') }));
     const bits = [];
@@ -136,10 +182,6 @@
     if (bits.length) { const line = el('span'); bits.forEach((x, i) => { if (i) line.append(' · '); line.append(x); }); contact.append(line); }
     const print = el('button', { type: 'button', class: 'primary', text: 'Print / Save PDF', onclick: () => window.print() });
     header.append(el('div', { class: 'lc-borrower-bar' }, contact, print));
-    if (expires) {
-      const foot = $('status');
-      if (foot) foot.textContent = 'This shared comparison is available until ' + fmtDate(expires) + '.';
-    }
   }
 
   // ======================= Loan officer (signed in) =======================
@@ -222,13 +264,15 @@
     return currentId;
   }
 
-  async function createShareLink(comparisonId) {
-    const payload = currentPayload();
-    if (!payload) return null;
-    const snapshot = { ...payload, branding: branding || {} };
-    const { data, error } = await client.from('share_links').insert({ comparison_id: comparisonId, snapshot }).select('token, expires_at').single();
+  const shareUrl = token => location.origin + '/view#' + token;
+
+  // Reuse the comparison's existing link so the borrower only ever needs one.
+  async function getShareLink(comparisonId) {
+    const existing = await client.from('share_links').select('token').eq('comparison_id', comparisonId).is('revoked_at', null).maybeSingle();
+    if (!existing.error && existing.data) return { url: shareUrl(existing.data.token), isNew: false };
+    const { data, error } = await client.from('share_links').insert({ comparison_id: comparisonId }).select('token').single();
     if (error) { notice('Couldn’t create a share link. Please try again.'); return null; }
-    return { url: location.origin + '/view#' + data.token, expires: data.expires_at };
+    return { url: shareUrl(data.token), isNew: true };
   }
 
   // ---------- "My comparisons" dialog ----------
@@ -246,9 +290,11 @@
     } });
     dialog.replaceChildren(
       el('h2', { id: 'lcLibTitle', text: 'Share with your borrower' }),
-      el('p', { text: 'Send this link by text or email. Your borrower sees a read-only copy of the comparison as it is right now, with your name and contact info. It works until ' + fmtDate(link.expires) + '.' }),
+      el('p', { text: link.isNew
+        ? 'Send this link by text or email. It’s a live, read-only view with your name and contact info.'
+        : 'This comparison already has a live link. Your borrower’s page now shows what you just saved.' }),
       el('div', { class: 'lc-share-row' }, input, copy),
-      el('p', { class: 'lc-small', text: 'Changed the numbers? Share again to send an updated link. You can turn off old links in My comparisons.' }),
+      el('p', { class: 'lc-small', text: 'Whenever you click Save to account, this same link updates for your borrower, even if they already have it open. You can turn the link off any time in My comparisons.' }),
       el('div', { class: 'lc-dialog-actions' }, el('button', { type: 'button', text: 'Done', onclick: () => dialog.close() }))
     );
     if (!dialog.open) dialog.showModal();
@@ -258,7 +304,7 @@
   async function shareCurrent() {
     const id = await saveToAccount();
     if (!id) return;
-    const link = await createShareLink(id);
+    const link = await getShareLink(id);
     if (link) showShareResult(link);
   }
 
@@ -267,15 +313,15 @@
     dialog.replaceChildren(el('h2', { id: 'lcLibTitle', text: 'My comparisons' }), el('p', { text: 'Loading…' }));
     const [{ data: rows, error }, { data: links }] = await Promise.all([
       client.from('comparisons').select('id, title, client_name, updated_at').order('updated_at', { ascending: false }).limit(200),
-      client.from('share_links').select('id, comparison_id, created_at, expires_at, revoked_at, view_count').is('revoked_at', null).order('created_at', { ascending: false }).limit(500)
+      client.from('share_links').select('id, token, comparison_id, view_count, last_viewed_at').is('revoked_at', null).limit(500)
     ]);
     if (error) { dialog.replaceChildren(el('h2', { text: 'My comparisons' }), el('p', { text: 'Couldn’t load your comparisons. Check your connection and try again.' }), el('div', { class: 'lc-dialog-actions' }, el('button', { type: 'button', text: 'Close', onclick: () => dialog.close() }))); return; }
 
-    const activeLinks = (links || []).filter(l => new Date(l.expires_at) > new Date());
+    const activeLinks = links || [];
     const list = el('div', { class: 'lc-lib-list' });
     if (!rows.length) list.append(el('p', { class: 'lc-small', text: 'No saved comparisons yet. Build one, then click “Save to account”.' }));
     rows.forEach(r => {
-      const myLinks = activeLinks.filter(l => l.comparison_id === r.id);
+      const myLink = activeLinks.find(l => l.comparison_id === r.id);
       const del = el('button', { type: 'button', text: 'Delete' });
       del.addEventListener('click', async () => {
         if (del.dataset.armed !== '1') { del.dataset.armed = '1'; del.textContent = 'Confirm delete'; del.classList.add('lc-danger'); return; }
@@ -292,11 +338,15 @@
         catch { notice('That comparison couldn’t be opened. It may be from an older version.'); }
       } });
       const linkInfo = el('div', { class: 'lc-small' });
-      if (myLinks.length) {
-        linkInfo.append(myLinks.length + (myLinks.length === 1 ? ' active share link' : ' active share links') + ' · ' + myLinks.reduce((a, l) => a + l.view_count, 0) + ' views ');
-        linkInfo.append(el('button', { type: 'button', class: 'lc-link-btn', text: 'Turn off links', onclick: async ev => {
+      if (myLink) {
+        linkInfo.append('Live link · ' + myLink.view_count + (myLink.view_count === 1 ? ' view' : ' views') + (myLink.last_viewed_at ? ' · last viewed ' + fmtDate(myLink.last_viewed_at) : '') + ' ');
+        linkInfo.append(el('button', { type: 'button', class: 'lc-link-btn', text: 'Copy link', onclick: async ev => {
+          try { await navigator.clipboard.writeText(shareUrl(myLink.token)); ev.target.textContent = 'Copied'; } catch { ev.target.textContent = shareUrl(myLink.token); }
+        } }));
+        linkInfo.append(el('button', { type: 'button', class: 'lc-link-btn', text: 'Turn off link', onclick: async ev => {
+          if (ev.target.dataset.armed !== '1') { ev.target.dataset.armed = '1'; ev.target.textContent = 'Confirm: turn off link'; return; }
           ev.target.disabled = true;
-          await client.from('share_links').update({ revoked_at: new Date().toISOString() }).in('id', myLinks.map(l => l.id));
+          await client.from('share_links').update({ revoked_at: new Date().toISOString() }).eq('id', myLink.id);
           openLibrary();
         } }));
       }

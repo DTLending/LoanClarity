@@ -36,3 +36,5 @@ html.lc-locked body{visibility:hidden}
 .lc-shared .meta input,.lc-shared .meta select{pointer-events:none}
 .lc-file-actions{display:flex;gap:8px;align-items:center;margin-right:auto;font-size:13px;color:var(--muted)}
 .lc-dialog-actions{gap:8px;align-items:center}
+.lc-updated{font-size:13px;color:var(--muted);margin:0 0 14px}
+.lc-updated-new{color:#1f6f43;font-weight:600}
