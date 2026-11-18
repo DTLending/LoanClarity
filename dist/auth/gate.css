@@ -1,0 +1,4 @@
+/* Account bar added inside the tool's header */
+html.lc-locked body{visibility:hidden}
+.lc-account{display:flex;align-items:center;gap:8px;padding-left:10px;margin-left:4px;border-left:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media print{.lc-account{display:none}}
