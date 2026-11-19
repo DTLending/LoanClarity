@@ -6,14 +6,18 @@
   const status = document.getElementById('resetStatus');
   const title = document.getElementById('resetTitle');
 
+  const invited = /type=invite/.test(location.hash);
   function showUpdate() {
     requestForm.hidden = true;
     updateForm.hidden = false;
-    title.textContent = 'Choose a new password';
+    title.textContent = invited ? 'Welcome! Set your password' : 'Choose a new password';
+    const intro = title.nextElementSibling;
+    if (intro && invited) intro.textContent = 'You’ve been invited to Loan Clarity. Choose a password to finish setting up your account.';
   }
 
   client.auth.onAuthStateChange(event => { if (event === 'PASSWORD_RECOVERY') showUpdate(); });
-  if (/type=recovery/.test(location.hash)) showUpdate();
+  if (/type=(recovery|invite)/.test(location.hash)) showUpdate();
+  if (/error_description=/.test(location.hash)) setStatus(status, 'That link has expired or was already used. Request a new one below.', 'error');
 
   requestForm.addEventListener('submit', async e => {
     e.preventDefault();
@@ -35,6 +39,7 @@
     busy(updateForm, true);
     const { error } = await client.auth.updateUser({ password });
     if (error) { busy(updateForm, false); return setStatus(status, friendlyError(error), 'error'); }
+    if (invited) { location.replace('/account'); return; }
     await client.auth.signOut();
     location.replace('/login?reset=1');
   });
