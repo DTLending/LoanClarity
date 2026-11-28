@@ -25,7 +25,9 @@ jobs:
           FILES = [
               ".openai/hosting.json", "dist/app.js", "dist/guide.js", "dist/index.html",
               "dist/le-sections.js", "dist/model.js", "dist/setup.js", "dist/style.css",
-              "dist/template-editor.js", "dist/templates.js", "test-copy.cjs",
+              "dist/template-editor.js", "dist/templates.js",
+              "dist/terms.html", "dist/privacy.html", "dist/legal.css", "LEGAL-TODO.md",
+              "test-copy.cjs",
               "test-mn-purchase.cjs", "test-model.cjs", "test-template-selection.cjs",
               "test-templates.cjs", "test-title.cjs",
               ".github/workflows/dropbox-backup.yml",
