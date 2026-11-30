@@ -33,9 +33,15 @@ console.log('Passed: full copy including points, destination name retained witho
 // Purchase summary totals include points once (already included in upfront),
 // exclude monthly payments, and remain distinct from settlement cash to close.
 run('state.transaction="purchase";state.scenarios.forEach(s=>{s.transaction="purchase";s.credit=500;s.earnest=1000});renderResults()');
-const totalCells=run('state.scenarios.map(s=>{const r=loanModel.calculate(s,state.years);return "<td>"+displayAmount(r.down+r.upfront-s.credit)+"</td>"}).join("")');
+const totalCells=run('state.scenarios.map(s=>{const r=loanModel.calculate(s,state.years);return "<td>"+displayAmount(r.down+r.closingFees+r.alreadyPaid+r.financed-s.credit)+"</td>"}).join("")');
 assert(nodes.comparison.innerHTML.includes('<tr class="emphasis"><td>Total cost</td>'+totalCells+'</tr>'));
-assert(nodes.comparison.innerHTML.indexOf('Total cost')>nodes.comparison.innerHTML.indexOf('Upfront costs, net of credits'));
+assert(nodes.comparison.innerHTML.indexOf('Total cost')>nodes.comparison.innerHTML.indexOf('Closing costs & prepaids, net of credits'));
+// A seller credit larger than loan fees alone, but within total costs including prepaids and escrows, must not warn.
+run('state.scenarios.forEach(s=>{s.points=0;s.earnest=0;s.fees=[fee("Underwriting",1000),{...fee("Homeowners Ins",12,"Prepaids"),mode:"insurance_year"},{...fee("Homeowners Ins",2,"Escrows"),mode:"escrow_insurance"}];s.insurance=3000;s.credit=1500});renderResults()');
+assert(!nodes.cards.innerHTML.includes('Review credits and cash to close'));
+run('state.scenarios.forEach(s=>{s.credit=5000});renderResults()');
+assert(nodes.cards.innerHTML.includes('Review credits and cash to close'));
+console.log('Passed: credit warning counts prepaids and escrows; warns only when credit exceeds all borrower costs.');
 run('state.transaction="refinance";renderResults()');
 assert(!nodes.comparison.innerHTML.includes('<td>Total cost</td>'));
 console.log('Passed: highlighted purchase Total cost row, points counted once, credits included, refinance unchanged.');
