@@ -41,3 +41,13 @@ html.lc-locked body{visibility:hidden}
 .lc-shared .floating-navigation,.lc-shared #editor,.lc-shared #guideNav{display:none!important}
 .lc-headshot{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--line);flex:none}
 @media print{.lc-headshot{width:48px;height:48px}}
+.lc-advisor-card{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:16px 20px;margin:0 0 18px}
+.lc-advisor-photo{width:76px;height:76px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--line)}
+.lc-advisor-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+.lc-advisor-eyebrow{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold)}
+.lc-advisor-name{font:20px/1.25 Georgia,serif;color:var(--navy)}
+.lc-advisor-line{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.lc-advisor-line a{color:var(--navy)}
+.lc-advisor-tagline{color:var(--ink);font-style:italic;font-size:14px}
+@media (max-width:640px){.lc-advisor-card{flex-direction:column;align-items:flex-start}}
+@media print{.lc-advisor-card{break-inside:avoid;margin:0 0 10px;padding:10px 14px}.lc-advisor-photo{width:56px;height:56px}}

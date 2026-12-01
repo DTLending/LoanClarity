@@ -48,9 +48,37 @@
     if (b && HEX.test(b.brand_accent || '')) root.setProperty('--gold', b.brand_accent); else root.removeProperty('--gold');
   }
 
+  // "Your loan officer" card: shown in the LO's client view, the PDF and borrower share links.
+  function renderAdvisorCard(b) {
+    const old = document.getElementById('lcAdvisorCard');
+    if (old) old.remove();
+    if (!b || !(b.full_name || b.company_name)) return;
+    const card = el('section', { id: 'lcAdvisorCard', class: 'lc-advisor-card', 'aria-label': 'Your loan officer' });
+    if (b.headshot_url) card.append(el('img', { class: 'lc-advisor-photo', src: b.headshot_url, alt: b.full_name || 'Loan officer' }));
+    const info = el('div', { class: 'lc-advisor-info' });
+    info.append(el('div', { class: 'lc-advisor-eyebrow', text: 'Your loan officer' }));
+    if (b.full_name) info.append(el('strong', { class: 'lc-advisor-name', text: b.full_name + (b.title ? ', ' + b.title : '') }));
+    const id = [];
+    if (b.nmls_id) id.push('NMLS #' + b.nmls_id);
+    if (b.company_name) id.push(b.company_name + (b.company_nmls ? ' · NMLS #' + b.company_nmls : ''));
+    if (id.length) info.append(el('div', { class: 'lc-advisor-line', text: id.join(' · ') }));
+    const links = [];
+    if (b.phone) links.push(el('a', { href: 'tel:' + b.phone.replace(/[^0-9+]/g, ''), text: b.phone }));
+    if (b.contact_email) links.push(el('a', { href: 'mailto:' + b.contact_email, text: b.contact_email }));
+    if (b.website) links.push(el('a', { href: b.website, target: '_blank', rel: 'noopener', text: b.website.replace(/^https?:\/\//i, '').replace(/\/$/, '') }));
+    if (links.length) { const line = el('div', { class: 'lc-advisor-line' }); links.forEach((x, i) => { if (i) line.append(' · '); line.append(x); }); info.append(line); }
+    if (b.tagline) info.append(el('div', { class: 'lc-advisor-tagline', text: b.tagline }));
+    card.append(info);
+    const intro = document.querySelector('main .intro');
+    if (intro) intro.after(card); else { const m = document.querySelector('main'); if (m) m.prepend(card); }
+    const eyebrow = intro && intro.querySelector('.eyebrow');
+    if (eyebrow && b.company_name) eyebrow.textContent = b.company_name.toUpperCase();
+  }
+
   function applyBranding(b) {
     if (!b) return;
     applyColors(b);
+    renderAdvisorCard(b);
     const mark = $('lcMark'), company = $('lcCompany'), sub = $('lcSubline');
     if (mark) {
       mark.textContent = '';
