@@ -196,3 +196,4 @@ function openInputScreen(){if(location.hash==='#input'){ $('editor').hidden=fals
 window.addEventListener('hashchange',openInputScreen);openInputScreen();
 
 $('templateFile').onchange=importClosingTemplates;
+

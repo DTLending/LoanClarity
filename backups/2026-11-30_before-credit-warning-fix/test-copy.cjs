@@ -61,3 +61,4 @@ for(const count of [1,2,3,4]){
  assert(nodes.feeTables.innerHTML.includes('Net cash back / cash required'));
 }
 console.log('Passed: one shared fee table with 1–4 scenario columns and cash totals.');
+

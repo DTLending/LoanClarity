@@ -1,0 +1,7 @@
+.apr-result{display:block;font-size:13px;color:var(--navy);margin-top:7px;font-weight:700}
+#aprRate{margin-top:7px;color:var(--navy);font-size:13px;font-weight:700}
+.apr-review{background:white;border:1px solid var(--line);border-radius:8px;margin:14px 0;padding:12px}
+.apr-review summary{border:0;padding:5px}.apr-review p{font-size:12px}.apr-review .fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+#aprAudit{margin-top:12px;color:var(--navy);font-weight:600;font-size:13px}
+@media(max-width:700px){.apr-review .fields{grid-template-columns:1fr}}
+@media print{.apr-review,#aprRate{display:none!important}.apr-result{font-size:10px;margin-top:3px}}

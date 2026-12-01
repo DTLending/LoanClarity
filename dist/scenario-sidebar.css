@@ -1,0 +1,8 @@
+/* Dedicated left rail: scenario shortcuts must never turn into a bottom toolbar. */
+#guideNav{scroll-margin-top:16px}
+@media screen {
+ body > .floating-navigation{left:8px;right:auto;top:calc(var(--app-header-height,150px) + 24px);bottom:auto;transform:none;width:120px;display:flex;flex-direction:column;gap:8px;max-height:calc(100dvh - var(--app-header-height,150px) - 40px);overflow-y:auto}
+ body > .floating-navigation .floating-scenarios{display:flex;flex-direction:column;gap:8px;width:120px}
+ body > .floating-navigation button{display:block;flex:none;box-sizing:border-box;width:120px;min-width:120px;max-width:120px;height:52px;min-height:52px;max-height:52px;margin:0;padding:6px;font-size:13px;line-height:1.25;overflow:auto;box-shadow:none}
+ body > main{box-sizing:border-box;width:calc(100% - 152px);max-width:1440px;margin-left:144px;margin-right:8px;padding-left:16px;padding-right:16px}
+}

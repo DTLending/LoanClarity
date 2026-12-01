@@ -47,3 +47,4 @@ jobs:
           except Exception:
               print("::error::Dropbox " + stage + " could not complete. No secret values are displayed.")
               sys.exit(1)
+

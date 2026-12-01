@@ -1,0 +1,17 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const nodes={},get=id=>nodes[id]??={value:'',innerHTML:'',style:{setProperty(){}},addEventListener(){},querySelectorAll(){return []}};
+const c={Intl,Date,structuredClone,console,document:{getElementById:get},location:{hash:''},localStorage:{getItem(){return null}},addEventListener(){}};c.window=c;vm.createContext(c);
+for(const f of ['model.js','le-sections.js','templates.js','app.js'])vm.runInContext(fs.readFileSync('dist/'+f,'utf8'),c);
+vm.runInContext(fs.readFileSync('dist/workflow.js','utf8').split('(() => {')[0],c);
+const run=s=>vm.runInContext(s,c);
+run("ensurePropertyExpenses();state.scenarios[0].points=1.25;state.scenarios[0].rate=6.25;state.scenarios[0].price=450000");
+run("var copied=buildScenarioOption('copy','Copy',state.scenarios[0]);copied.fees[0].amount=12");
+assert.equal(run('copied.rate'),6.25);assert.equal(run('copied.points'),1.25);
+assert.notEqual(run('state.scenarios[0].fees[0].amount'),12);
+run("var costs=buildScenarioOption('costs','Costs',state.scenarios[0]);");
+assert.equal(run('costs.price'),450000);assert.equal(run('costs.points'),1.25);assert.equal(run('costs.rate'),7);
+run("var fresh=buildScenarioOption('defaults','Fresh',state.scenarios[0],allTemplates()[0]);");
+assert.equal(run('fresh.price'),450000);assert.equal(run('fresh.rate'),7);assert.equal(run('fresh.program'),'Conventional');
+run("state.transaction='refinance';var refi=buildScenarioOption('defaults','Refi',state.scenarios[0],allTemplates()[0])");
+assert.equal(run('refi.transaction'),'refinance');assert.equal(run('refi.refiLoan'),0);
+console.log('Three creation modes, independent copies, shared property and refinance defaults passed');

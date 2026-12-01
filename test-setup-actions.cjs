@@ -1,0 +1,15 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const nodes={};const get=id=>nodes[id]??={value:'',hidden:false,innerHTML:'',textContent:'',addEventListener(){},showModal(){this.open=true},scrollIntoView(){this.scrolled=true},focus(){this.focused=true},click(){this.clicked=true}};
+const context={$:get,allTemplates:()=>[],esc:x=>x};vm.createContext(context);
+vm.runInContext(fs.readFileSync('dist/setup.js','utf8'),context);
+nodes.setupClient.value='Keep unfinished borrower entry';
+nodes.setupNew.onclick();
+assert.equal(nodes.setupTransaction.focused,true);
+assert.equal(nodes.setupClient.value,'Keep unfinished borrower entry');
+nodes.setupOpen.onclick();assert.equal(get('file').clicked,true);
+const html=fs.readFileSync('dist/index.html','utf8');
+assert.equal((html.match(/id="setupOpen"/g)||[]).length,1);
+assert(html.indexOf('id="setupNew"')<html.indexOf('id="setupTitle"'));
+assert(html.indexOf('id="setupOpen"')<html.indexOf('id="setupTitle"'));
+assert.match(html,/<button type="button" id="setupOpen">Open saved scenario/);
+console.log('Top setup actions: placement, picker, focus and preserved draft passed');

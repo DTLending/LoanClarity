@@ -15,10 +15,24 @@ function finishComparisonSetup(){comparisonStarted=true;$('comparisonSetup').clo
 $('newComparison').onclick=openComparisonSetup;
 $('setupNames').oninput=e=>{if(e.target.dataset.setupName!==undefined)setupNames[Number(e.target.dataset.setupName)]=e.target.value;};
 $('setupNames').onclick=e=>{if(e.target.dataset.setupRemove!==undefined){setupNames.splice(Number(e.target.dataset.setupRemove),1);renderSetupNames();}};
-$('setupAdd').onclick=()=>{if(setupNames.length<4){setupNames.push('');renderSetupNames();}};
+$('setupAdd').onclick=()=>{
+ if(setupNames.length>=4)return;
+ setupNames.push('');renderSetupNames();
+ const input=$('setupNames').querySelector('input[data-setup-name="'+(setupNames.length-1)+'"]');
+ input.focus({preventScroll:true});
+ // Scroll the dialog after its new row has been laid out, not the page behind it.
+ requestAnimationFrame(()=>{
+  const dialog=$('comparisonSetup');
+  if(dialog.open)dialog.scrollTop=dialog.scrollHeight;
+ });
+};
 $('setupCancel').onclick=()=>$('comparisonSetup').close();
 $('comparisonSetup').addEventListener('cancel',e=>{if(!comparisonStarted)e.preventDefault();});
 $('setupOpen').onclick=()=>$('file').click();
+$('setupNew').onclick=()=>{
+ $('setupTransaction').scrollIntoView({block:'nearest'});
+ $('setupTransaction').focus({preventScroll:true});
+};
 $('setupForm').onsubmit=e=>{
  e.preventDefault();const template=allTemplates().find(t=>t.id===$('setupTemplate').value),names=setupNames.map(n=>n.trim());
  if(!['purchase','refinance'].includes($('setupTransaction').value)){$('setupError').textContent='Choose Purchase or Refinance first.';return;}

@@ -1,4 +1,34 @@
 (function(root){
+// USDA Section 502 Guaranteed, FY2027; HB-1-3555 chapter 16.
+function usdaDefaults(s){
+ const base=s.transaction==='refinance'?Number(s.refiLoan):s.price*(1-s.down/100);
+ const own=f=>f.code==='usda_guarantee_auto'||/USDA.*guarantee|guarantee.*fee/i.test(f.name);
+ const others={...s,fees:s.fees.filter(f=>!own(f))};
+ const feeBase=calculate(others,0).loan;
+ const row=s.fees.find(own),financed=row?row.payer==='Borrower'&&row.timing==='Financed':true;
+ const upfront=Math.round((financed?feeBase/.99-feeBase:feeBase*.01)*100)/100;
+ const loan=feeBase+(financed?upfront:0);
+ return {base,feeBase,upfront,loan,rate:.35,months:s.term*12,monthly:Math.round(loan*.0035/12*100)/100};
+}
+// VA funding-fee schedule effective April 7, 2023, verified Nov 6, 2026.
+function vaDefaults(s){
+ const base=s.transaction==='refinance'?Number(s.refiLoan):s.price*(1-s.down/100);
+ const otherFinanced=s.fees.filter(f=>f.code!=='va_funding_auto'&&!/VA.*funding|funding.*fee/i.test(f.name)&&f.payer==='Borrower'&&f.timing==='Financed').reduce((a,f)=>a+(f.mode==='percent'?s.price*f.amount/100:f.amount),0);
+ const feeBase=base+(s.transaction==='refinance'?otherFinanced:0);
+ const rate=s.vaExempt===true?0:s.transaction==='refinance'?(s.vaRefiType==='irrrl'?.5:s.vaUse==='subsequent'?3.3:2.15):s.down>=10?1.25:s.down>=5?1.5:s.vaUse==='subsequent'?3.3:2.15;
+ return {base,feeBase,rate,amount:Math.round(feeBase*rate/100*100)/100};
+}
+// HUD ML 2023-05 / Handbook 4000.1 Appendix 1.0; verified 2026-11-06.
+// Standard forward loans only. Monthly amount is a base-balance illustration,
+// not HUD's servicer calculation using annual average outstanding balances.
+function fhaDefaults(s){
+ const base=s.transaction==='refinance'?Number(s.refiLoan):s.price*(1-s.down/100);
+ const ltv=s.price>0?Math.round(base/s.price*100*1e8)/1e8:NaN;
+ if(!Number.isFinite(base)||base<0||!Number.isFinite(ltv))return null;
+ const high=base>726200;
+ const rate=s.term>15?(high?(ltv>95?.75:.70):(ltv>95?.55:.50)):(high?(ltv<=78?.15:ltv<=90?.40:.65):(ltv<=90?.15:.40));
+ return {base,ltv,rate,months:ltv<=90?Math.min(132,s.term*12):s.term*12,monthly:Math.round(base*rate/100/12*100)/100,upfront:Math.floor((base*.0175+1e-8)*100)/100};
+}
 function payment(p,r,n){if(p===0)return 0;return r===0?p/n:p*r/(1-Math.pow(1+r,-n));}
 // Stewart Minnesota standard loan/refinance schedules, effective 2025-07-30.
 function lenderTitlePremium(amount,transaction){
@@ -9,7 +39,17 @@ function lenderTitlePremium(amount,transaction){
  for(const [limit,rate] of tiers){premium+=Math.max(0,Math.min(coverage,limit)-previous)*rate;previous=limit;}
  return Math.round(Math.max(200,premium)*100)/100;
 }
+function validSubordinate(a){
+ if(a===undefined||a===null)return true;
+ return typeof a==='object'&&['mortgage','grant'].includes(a.type)&&typeof a.name==='string'&&a.name.length<=100&&typeof a.notes==='string'&&a.notes.length<=500&&Number.isFinite(a.amount)&&a.amount>0&&a.amount<=1e8&&(a.type==='grant'||(['amortizing','deferred'].includes(a.repayment)&&(a.repayment==='deferred'||(Number.isFinite(a.rate)&&a.rate>=0&&a.rate<=100&&Number.isInteger(a.termMonths)&&a.termMonths>=1&&a.termMonths<=600))));
+}
+function subordinateSummary(a){
+ if(!a)return {funds:0,monthly:0,mortgage:0,grant:0};
+ if(!validSubordinate(a))throw new Error('Review subordinate financing inputs.');
+ return {funds:a.amount,mortgage:a.type==='mortgage'?a.amount:0,grant:a.type==='grant'?a.amount:0,monthly:a.type==='mortgage'&&a.repayment==='amortizing'?Math.round(payment(a.amount,a.rate/1200,a.termMonths)*100)/100:0};
+}
 function calculate(s,years){
+const assistance=subordinateSummary(s.subordinate);
 const annualTax=s.taxMode==='percent'?s.price*s.taxPercent/100:s.tax;
 const refinance=s.transaction==='refinance';
 const down=refinance?0:s.price*s.down/100, base=refinance?s.refiLoan:s.price-down;
@@ -23,12 +63,14 @@ const points=loan*(s.points||0)/100;
 const pointsFee={name:'Discount points ('+(s.points||0)+'%)',amount:points,total:points,category:'Loan / third-party',mode:'dollars',payer:'Borrower',timing:'At closing'};
 fees.unshift(pointsFee);borrower.unshift(pointsFee);
 let balance=loan,interest=0,principal=0;for(let i=0;i<months;i++){let int=balance*r,pr=Math.min(balance,pi-int);interest+=int;principal+=pr;balance=Math.max(0,balance-pr);}
-const miMonths=Math.min(months,s.miMonths),mi=s.mi*miMonths;
+const pmiNotRequired=['Conventional','Conv'].includes(s.program)&&Number.isFinite(s.price)&&s.price>0&&Number.isFinite(loan)&&loan>=0&&loan<=s.price*.8+1e-8;
+const monthlyMi=pmiNotRequired?0:s.program==='Conventional'&&s.miMode==='factor'?Math.round(loan*(Number(s.miFactor)||0)/1200*100)/100:s.mi;
+const miMonths=Math.min(months,s.miMonths),mi=monthlyMi*miMonths;
 const upfront=borrower.filter(f=>!['Prepaids','Escrows'].includes(f.category)).reduce((a,f)=>a+f.total,0);
-const credit=s.credit,closingFees=borrower.filter(f=>f.timing==='At closing').reduce((a,f)=>a+f.total,0);
+const credit=(Number(s.credit)||0)+(refinance?0:(Number(s.sellerCredit)||0)),closingFees=borrower.filter(f=>f.timing==='At closing').reduce((a,f)=>a+f.total,0);
 const alreadyPaid=borrower.filter(f=>f.timing==='Already paid').reduce((a,f)=>a+f.total,0);
 const piti=pi+annualTax/12+s.insurance/12+s.flood/12;
-return {fundsNeeded,refinance,fees,annualTax,points,down,base,financed,loan,pi,piti,total:piti+s.mi+s.hoa,cash:fundsNeeded+closingFees-credit-(refinance?0:s.earnest),upfront,interest,principal,balance,mi,cost:upfront-credit+interest+mi,months,alreadyPaid,closingFees};
+return {pmiNotRequired,monthlyMi,credit,fundsNeeded,refinance,fees,annualTax,points,down,base,financed,loan,pi,piti,total:piti+monthlyMi+s.hoa+assistance.monthly,cash:fundsNeeded+closingFees-credit-(refinance?0:s.earnest)-assistance.funds,assistance,upfront,interest,principal,balance,mi,cost:upfront-credit+interest+mi,months,alreadyPaid,closingFees};
 }
-if(typeof module!=='undefined')module.exports={calculate,payment,lenderTitlePremium};root.loanModel={calculate,payment,lenderTitlePremium};
+if(typeof module!=='undefined')module.exports={calculate,payment,lenderTitlePremium,fhaDefaults,vaDefaults,usdaDefaults,validSubordinate,subordinateSummary};root.loanModel={calculate,payment,lenderTitlePremium,fhaDefaults,vaDefaults,usdaDefaults,validSubordinate,subordinateSummary};
 })(typeof window!=='undefined'?window:globalThis);

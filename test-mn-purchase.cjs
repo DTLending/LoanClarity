@@ -6,6 +6,21 @@ const run=s=>vm.runInContext(s,c);
 
 const t=run("allTemplates().find(t=>t.name==='MN Purchase')");
 assert.equal(t.fees.length,22);
+for(const template of run('allTemplates().filter(t=>t.builtin)')){
+ assert.equal(template.fees.find(f=>['insurance_months','insurance_year'].includes(f.mode)).amount,12);
+ assert.equal(template.fees.find(f=>f.mode==='tax_months').amount,3);
+ assert.equal(template.fees.find(f=>f.mode==='days').amount,5);
+ assert.equal(template.fees.find(f=>f.mode==='escrow_insurance').amount,2);
+ assert.equal(template.fees.find(f=>f.mode==='escrow_tax').amount,3);
+}
+assert.equal(run("defaults[0].fees.find(f=>f.mode==='days').amount"),5);
+assert.equal(run("defaults[0].fees.find(f=>f.mode==='escrow_insurance').amount"),2);
+assert.equal(run("defaults[0].fees.find(f=>f.mode==='escrow_tax').amount"),3);
+const aprUi=fs.readFileSync('dist/apr-ui.js','utf8');
+assert(aprUi.includes('<tr class="apr-row emphasis"><td>Note rate</td>'));
+assert(aprUi.includes('<tr class="apr-row"><td>Estimated APR</td>'));
+const preserved=run("(()=>{const s={fees:[{...fee('Homeowners Ins',6,'Prepaids'),mode:'insurance_months'},{...fee('Real Estate Taxes',0,'Prepaids'),mode:'tax_months'},{...fee('Prepaid interest',9,'Prepaid interest'),mode:'days'}]};addPrepaidRows(s);return s;})()");
+assert.deepEqual(Array.from(preserved.fees,f=>f.amount),[6,0,9]);
 assert(run("validTemplateFees(allTemplates().find(t=>t.name==='MN Purchase').fees)"));
 assert.equal(t.fees.filter(f=>f.mode==='dollars').reduce((n,f)=>n+f.amount,0),5821.95);
 run("state.scenarios[0].fees=structuredClone(allTemplates().find(t=>t.name==='MN Purchase').fees).filter(f=>!isDiscountPoints(f));state.scenarios[0].points=1;state.scenarios[0].insurance=1200;state.scenarios[0].fees.find(f=>f.mode==='insurance_months').amount=3;refresh()");

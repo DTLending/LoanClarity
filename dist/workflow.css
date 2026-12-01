@@ -1,0 +1,84 @@
+@media screen{
+ body{font-size:16px}
+ label{font-size:14px}
+ body>header{padding:10px 24px}
+ body>.floating-navigation{width:180px;left:12px;top:calc(var(--app-header-height,100px) + 12px);max-height:calc(100dvh - var(--app-header-height,100px) - 24px);gap:8px;padding:4px}
+ body>.floating-navigation .floating-scenarios{width:100%}
+ body>.floating-navigation button{width:100%;min-width:0;max-width:none;min-height:44px;height:auto;max-height:none;padding:10px;font-size:14px;text-align:left}
+ .menu-group{display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line);padding-bottom:10px}
+ .menu-sections{margin:0}.menu-sections summary{font-size:14px;padding:10px;border-radius:6px}.menu-sections button{margin-top:4px!important}
+ body>main{width:calc(100% - 216px);margin-left:204px;max-width:1600px;padding-top:12px}
+ body:has(#editor:not([hidden])) .intro{display:none}
+ #tabs,.guide-buttons,#form>.copy-controls{display:none}
+ #guideNav{padding:12px;margin:12px 0}
+ #guideNav p{display:none}
+ #propertyExpenses{margin-bottom:18px}
+ .loan-inputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;background:white;padding:18px;border:1px solid var(--line);border-radius:8px;margin-bottom:20px}
+ .loan-inputs h3{grid-column:1/-1;margin:0}
+ #liveSummary{position:sticky;top:var(--app-header-height,100px);z-index:80;background:#122c44;color:white;padding:12px 16px;border-radius:8px;box-shadow:0 3px 12px #122c4420}
+ .live-heading{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+ .live-heading span,#liveSummary small{color:#d7e1e9}
+ .live-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px}
+ .live-metrics small,.live-metrics strong{display:block}
+ .live-metrics strong{font-size:20px}
+ #liveSummary p{font-size:12px;color:#d7e1e9;margin:6px 0 0}
+ #guideNav,#guideLoan,#guideHousing,#guideCredits,#guideFees,#propertyExpenses{scroll-margin-top:160px}
+ @media(max-width:1000px){.loan-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}.live-metrics strong{font-size:16px}}
+ @media(max-width:650px){body>.floating-navigation{width:110px;left:4px}body>.floating-navigation button{font-size:14px;padding:8px 5px}body>main{margin-left:122px;width:calc(100% - 128px);padding:4px}#editor{padding:8px}.loan-inputs{grid-template-columns:1fr;padding:10px}.live-metrics{grid-template-columns:1fr 1fr}#liveSummary{position:static}.meta{grid-template-columns:1fr}}
+}
+#addScenarioDialog{width:min(480px,94vw);max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:24px;color:var(--ink)}
+#addScenarioDialog::backdrop{background:#122c4499}
+#addScenarioDialog label{margin-top:16px}
+#addScenarioDialog .actions{margin-top:20px}
+#addScenarioHelp{font-size:14px}
+#addScenarioError{color:#9e392c}
+@media print{#liveSummary,#addScenarioDialog{display:none!important}}
+
+/* Persistent button affordances throughout the comparison menu. */
+@media screen{
+ body>.floating-navigation button,
+ body>.floating-navigation .menu-sections summary{
+  box-sizing:border-box;background:#202124;color:#fff;border:1px solid #c6a34b;
+  border-radius:8px;min-height:48px;padding:11px 10px;font-weight:600;
+  line-height:1.3;cursor:pointer;box-shadow:0 2px 3px #0002;
+  transition:background-color .15s,border-color .15s,box-shadow .15s;
+ }
+ body>.floating-navigation button:not(:disabled):hover,
+ body>.floating-navigation .menu-sections summary:hover{background:#39372f;border-color:#f0ce77;box-shadow:0 3px 6px #0003}
+ body>.floating-navigation button[aria-pressed="true"],
+ body>.floating-navigation button[aria-current="page"]{background:#d8b457;color:#171717;border-color:#d8b457;font-weight:700}
+ body>.floating-navigation button[aria-pressed="true"]:hover,
+ body>.floating-navigation button[aria-current="page"]:hover{background:#e7c56e;color:#171717}
+ body>.floating-navigation button:focus-visible,
+ body>.floating-navigation summary:focus-visible{outline:3px solid #946d13;outline-offset:3px}
+ body>.floating-navigation button:disabled{background:#e4e4e4;color:#676767;border-color:#bbb;cursor:not-allowed;box-shadow:none;opacity:1}
+ body>.floating-navigation .floating-view{margin-top:10px;display:flex;align-items:center;gap:8px}
+ .floating-view svg{width:18px;height:18px;flex-shrink:0}
+ body>.floating-navigation .menu-group{gap:8px;padding-bottom:12px}
+ body>.floating-navigation .menu-sections summary{list-style-position:inside}
+ @media(prefers-reduced-motion:reduce){body>.floating-navigation button,body>.floating-navigation summary{transition:none}}
+}
+
+@media screen{
+ .scenario-reorder-hint{font-size:12px;line-height:1.4;color:#50555a;margin:0 0 2px;padding:0 4px}
+ body>.floating-navigation .scenario-shortcut{display:flex;align-items:center;gap:7px}
+ .scenario-grip{flex-shrink:0;font-size:22px;line-height:1;cursor:grab}
+ .scenario-shortcut.dragging{opacity:.45}
+ body>.floating-navigation .scenario-shortcut.drop-before{box-shadow:0 -4px 0 #946d13}
+ body>.floating-navigation .scenario-shortcut.drop-after{box-shadow:0 4px 0 #946d13}
+}
+.reorder-announcement{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.setup-scenario-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+#comparisonSetup .setup-scenario-actions #setupAdd{margin-top:0}
+.setup-scenario-actions button[type="submit"]{margin-left:auto}
+.setup-cancel-actions{text-align:right}
+.subordinate-control{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}
+.subordinate-control>button{border-color:var(--gold);font-weight:600}
+#subordinateDialog{width:min(560px,94vw);max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:24px;color:var(--ink)}
+#subordinateDialog::backdrop{background:#122c4499}
+#subordinateDialog label{margin-top:14px}
+#subordinateDialog .actions{margin-top:20px}
+.subordinate-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#subordinateError{color:#9e392c}
+@media print{#subordinateDialog{display:none!important}}
