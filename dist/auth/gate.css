@@ -39,3 +39,5 @@ html.lc-locked body{visibility:hidden}
 .lc-updated{font-size:13px;color:var(--muted);margin:0 0 14px}
 .lc-updated-new{color:#1f6f43;font-weight:600}
 .lc-shared .floating-navigation,.lc-shared #editor,.lc-shared #guideNav{display:none!important}
+.lc-headshot{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--line);flex:none}
+@media print{.lc-headshot{width:48px;height:48px}}

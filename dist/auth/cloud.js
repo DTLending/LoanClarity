@@ -35,12 +35,22 @@
       full_name: p.full_name || '', nmls_id: p.nmls_id || '', title: p.title || '',
       company_name: p.company_name || '', company_nmls: p.company_nmls || '',
       phone: p.phone || '', contact_email: p.contact_email || '', website: p.website || '',
-      tagline: p.tagline || '', logo_url: logoUrl(p.logo_path)
+      tagline: p.tagline || '', logo_url: logoUrl(p.logo_path),
+      headshot_url: logoUrl(p.headshot_path), brand_color: p.brand_color || '', brand_accent: p.brand_accent || ''
     };
+  }
+
+  const HEX = /^#[0-9a-fA-F]{6}$/;
+  function applyColors(b) {
+    const root = document.documentElement.style;
+    if (b && HEX.test(b.brand_color || '')) root.setProperty('--navy', b.brand_color);
+    else root.removeProperty('--navy');
+    if (b && HEX.test(b.brand_accent || '')) root.setProperty('--gold', b.brand_accent); else root.removeProperty('--gold');
   }
 
   function applyBranding(b) {
     if (!b) return;
+    applyColors(b);
     const mark = $('lcMark'), company = $('lcCompany'), sub = $('lcSubline');
     if (mark) {
       mark.textContent = '';
@@ -125,7 +135,7 @@
       if (typeof setClientPreview === 'function') setClientPreview(true);
       else { const ed = $('editor'); if (ed) ed.hidden = true; try { renderResults(); } catch {} }
       const b = data.branding || {};
-      branding = { ...b, logo_url: logoUrl(b.logo_path) };
+      branding = { ...b, logo_url: logoUrl(b.logo_path), headshot_url: logoUrl(b.headshot_path) };
       applyBranding(branding);
       addBorrowerBar(branding);
       setUpdatedStamp(data.updated_at, isUpdate);
@@ -176,13 +186,14 @@
     const old = header.querySelector('.lc-borrower-bar');
     if (old) old.remove();
     const contact = el('div', { class: 'lc-contact' });
+    const photo = b && b.headshot_url ? el('img', { class: 'lc-headshot', src: b.headshot_url, alt: b.full_name || 'Loan officer' }) : null;
     if (b && b.full_name) contact.append(el('strong', { text: b.full_name + (b.title ? ', ' + b.title : '') }));
     const bits = [];
     if (b && b.phone) bits.push(el('a', { href: 'tel:' + b.phone.replace(/[^0-9+]/g, ''), text: b.phone }));
     if (b && b.contact_email) bits.push(el('a', { href: 'mailto:' + b.contact_email, text: b.contact_email }));
     if (bits.length) { const line = el('span'); bits.forEach((x, i) => { if (i) line.append(' · '); line.append(x); }); contact.append(line); }
     const print = el('button', { type: 'button', class: 'primary', text: 'Print / Save PDF', onclick: () => window.print() });
-    header.append(el('div', { class: 'lc-borrower-bar' }, contact, print));
+    header.append(el('div', { class: 'lc-borrower-bar' }, ...(photo ? [photo] : []), contact, print));
   }
 
   // ======================= Loan officer (signed in) =======================

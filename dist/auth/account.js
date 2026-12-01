@@ -8,7 +8,24 @@
   const fileInput = document.getElementById('logoFile');
   const removeBtn = document.getElementById('logoRemove');
   const FIELDS = ['full_name', 'title', 'nmls_id', 'company_name', 'company_nmls', 'phone', 'contact_email', 'website', 'tagline'];
-  let user = null, logoPath = null;
+  const COLOR_DEFAULTS = { brand_color: '#122c44', brand_accent: '#aa7d36' };
+  const hsPreview = document.getElementById('headshotPreview');
+  const hsInput = document.getElementById('headshotFile');
+  const hsRemove = document.getElementById('headshotRemove');
+  let user = null, logoPath = null, headshotPath = null;
+
+  function showHeadshot(path) {
+    hsPreview.replaceChildren();
+    hsRemove.hidden = !path;
+    if (!path) { hsPreview.textContent = 'No headshot yet'; return; }
+    const img = document.createElement('img');
+    img.alt = 'Your headshot';
+    img.src = client.storage.from('logos').getPublicUrl(path).data.publicUrl + '?t=' + Date.now();
+    hsPreview.append(img);
+  }
+  function setColors(c) { form.brand_color.value = c.brand_color; form.brand_accent.value = c.brand_accent; }
+  document.getElementById('colorsBW').addEventListener('click', () => setColors({ brand_color: '#111111', brand_accent: '#555555' }));
+  document.getElementById('colorsReset').addEventListener('click', () => setColors(COLOR_DEFAULTS));
 
   function showLogo(path) {
     preview.replaceChildren();
@@ -33,8 +50,10 @@
     document.getElementById('accountEmail').textContent = user.email || '';
     const { data: p, error } = await client.from('profiles').select('*').eq('id', user.id).maybeSingle();
     if (error) return setStatus(pStatus, 'Couldn’t load your profile. Refresh to try again.', 'error');
-    if (p) { FIELDS.forEach(f => { form[f].value = p[f] || ''; }); logoPath = p.logo_path || null; }
+    if (p) { FIELDS.forEach(f => { form[f].value = p[f] || ''; }); logoPath = p.logo_path || null; headshotPath = p.headshot_path || null; }
+    setColors({ brand_color: (p && p.brand_color) || COLOR_DEFAULTS.brand_color, brand_accent: (p && p.brand_accent) || COLOR_DEFAULTS.brand_accent });
     showLogo(logoPath);
+    showHeadshot(headshotPath);
   });
 
   form.addEventListener('submit', async e => {
@@ -46,6 +65,10 @@
       if (!row[f]) row[f] = null;
     }
     if (row.website && !/^https?:\/\//i.test(row.website)) row.website = 'https://' + row.website;
+    for (const f of ['brand_color', 'brand_accent']) {
+      const v = (form[f].value || '').toLowerCase();
+      row[f] = /^#[0-9a-f]{6}$/.test(v) && v !== COLOR_DEFAULTS[f] ? v : null;
+    }
     busy(form, true);
     const { error } = await client.from('profiles').update(row).eq('id', user.id);
     busy(form, false);
@@ -77,6 +100,32 @@
     client.storage.from('logos').remove([logoPath]);
     logoPath = null; showLogo(null);
     setStatus(pStatus, 'Logo removed.', 'ok');
+  });
+
+  hsInput.addEventListener('change', async () => {
+    const file = hsInput.files[0];
+    if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) { hsInput.value = ''; return setStatus(pStatus, 'Choose a PNG, JPG or WebP image.', 'error'); }
+    if (file.size > 1048576) { hsInput.value = ''; return setStatus(pStatus, 'That image is over 1 MB. Please choose a smaller file.', 'error'); }
+    setStatus(pStatus, 'Uploading headshot…');
+    const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[file.type];
+    const path = user.id + '/headshot-' + Date.now() + '.' + ext;
+    const up = await client.storage.from('logos').upload(path, file, { contentType: file.type, upsert: false });
+    if (up.error) return setStatus(pStatus, 'Headshot upload failed. Please try again.', 'error');
+    const { error } = await client.from('profiles').update({ headshot_path: path }).eq('id', user.id);
+    if (error) return setStatus(pStatus, 'Headshot uploaded but couldn’t be saved to your profile. Please try again.', 'error');
+    const old = headshotPath; headshotPath = path; showHeadshot(path); hsInput.value = '';
+    if (old) client.storage.from('logos').remove([old]);
+    setStatus(pStatus, 'Headshot saved.', 'ok');
+  });
+
+  hsRemove.addEventListener('click', async () => {
+    if (!headshotPath) return;
+    const { error } = await client.from('profiles').update({ headshot_path: null }).eq('id', user.id);
+    if (error) return setStatus(pStatus, 'Couldn’t remove the headshot. Please try again.', 'error');
+    client.storage.from('logos').remove([headshotPath]);
+    headshotPath = null; showHeadshot(null);
+    setStatus(pStatus, 'Headshot removed.', 'ok');
   });
 
   pwForm.addEventListener('submit', async e => {
