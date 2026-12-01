@@ -293,17 +293,55 @@
   }
 
   // ---------- Save / open / share ----------
-  async function saveToAccount({ asNew = false } = {}) {
-    const payload = currentPayload();
-    if (!payload) return null;
-    const row = { title: currentTitle || defaultTitle(), client_name: (state.client || '').slice(0, 160), data: payload };
-    let res;
-    if (currentId && !asNew) res = await client.from('comparisons').update(row).eq('id', currentId).select('id, title').single();
-    else res = await client.from('comparisons').insert(row).select('id, title').single();
-    if (res.error) { notice('Couldn’t save to your account. Check your connection and try again. Your entries are still here.'); return null; }
-    currentId = res.data.id; currentTitle = res.data.title;
-    notice('Saved to your account: ' + currentTitle + '.');
-    return currentId;
+  // Title follows the borrower name until the LO names the comparison themselves.
+  let titleAuto = true, saveChain = Promise.resolve();
+  function silentPayload() {
+    try { ['client', 'property', 'advisor', 'date', 'notes'].forEach(k => { const f = $(k); if (f) state[k] = f.value; }); } catch {}
+    if (state.sample || !valid(state)) return null;
+    return { format: FORMAT, state: structuredClone(state) };
+  }
+  // All saves run one at a time, so a new comparison is created once, never twice.
+  function saveToAccount({ asNew = false, silent = false } = {}) {
+    const run = async () => {
+      const payload = silent ? silentPayload() : currentPayload();
+      if (!payload) return null;
+      if (titleAuto || !currentTitle) currentTitle = defaultTitle();
+      const row = { title: currentTitle, client_name: (state.client || '').slice(0, 160), data: payload };
+      setSaveState('saving');
+      let res;
+      if (currentId && !asNew) res = await client.from('comparisons').update(row).eq('id', currentId).select('id, title, updated_at').single();
+      else res = await client.from('comparisons').insert(row).select('id, title, updated_at').single();
+      if (res.error) {
+        setSaveState('error');
+        if (!silent) notice('Couldn’t save to your account. Check your connection and try again. Your entries are still here.');
+        return null;
+      }
+      currentId = res.data.id; currentTitle = res.data.title;
+      setSaveState('saved');
+      saveDraftNow();
+      if (!silent) notice('Saved to your account: ' + currentTitle + '.');
+      return currentId;
+    };
+    const p = saveChain.then(run, run);
+    saveChain = p.catch(() => null);
+    return p;
+  }
+
+  // ---------- Automatic save to the account (any device) ----------
+  let cloudTimer = null, cloudDirty = false;
+  function scheduleCloudSave() {
+    if (typeof comparisonStarted === 'undefined' || !comparisonStarted || state.sample) return;
+    cloudDirty = true; setSaveState('pending');
+    clearTimeout(cloudTimer);
+    cloudTimer = setTimeout(async () => { cloudDirty = false; const ok = await saveToAccount({ silent: true }); if (!ok) { cloudDirty = true; setSaveState('error'); } }, 2500);
+  }
+  window.addEventListener('online', () => { if (cloudDirty) scheduleCloudSave(); });
+  function setSaveState(kind) {
+    const b = $('lcSaveState');
+    if (!b) return;
+    const t = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const text = { saving: 'Saving…', pending: 'Saving…', saved: 'Saved to your account · ' + t, error: 'Not saved yet. Will retry; your work is safe on this computer.' }[kind] || '';
+    b.textContent = text; b.className = 'lc-save-state lc-save-' + kind;
   }
 
   const shareUrl = token => location.origin + '/view#' + token;
@@ -322,7 +360,8 @@
   function buildDialog() {
     dialog = el('dialog', { id: 'lcLibrary', class: 'lc-dialog', 'aria-labelledby': 'lcLibTitle' });
     document.body.append(dialog);
-    dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('click', e => { if (e.target === dialog && comparisonStarted) dialog.close(); });
+    dialog.addEventListener('cancel', e => { if (!comparisonStarted) e.preventDefault(); });
   }
 
   function showShareResult(link) {
@@ -336,7 +375,7 @@
         ? 'Send this link by text or email. It’s a live, read-only view with your name and contact info.'
         : 'This comparison already has a live link. Your borrower’s page now shows what you just saved.' }),
       el('div', { class: 'lc-share-row' }, input, copy),
-      el('p', { class: 'lc-small', text: 'Whenever you click Save to account, this same link updates for your borrower, even if they already have it open. You can turn the link off any time in My comparisons.' }),
+      el('p', { class: 'lc-small', text: 'This same link stays up to date for your borrower as your changes save, even if they already have it open. You can turn the link off any time in My comparisons.' }),
       el('div', { class: 'lc-dialog-actions' }, el('button', { type: 'button', text: 'Done', onclick: () => dialog.close() }))
     );
     if (!dialog.open) dialog.showModal();
@@ -350,7 +389,9 @@
     if (link) showShareResult(link);
   }
 
-  async function openLibrary() {
+  async function openLibrary(opts = {}) {
+    const home = !!opts.home || (typeof comparisonStarted !== 'undefined' && !comparisonStarted);
+    dialog.classList.toggle('lc-home', home);
     if (!dialog.open) dialog.showModal();
     dialog.replaceChildren(el('h2', { id: 'lcLibTitle', text: 'My comparisons' }), el('p', { text: 'Loading…' }));
     const [{ data: rows, error }, { data: links }] = await Promise.all([
@@ -361,7 +402,7 @@
 
     const activeLinks = links || [];
     const list = el('div', { class: 'lc-lib-list' });
-    if (!rows.length) list.append(el('p', { class: 'lc-small', text: 'No saved comparisons yet. Build one, then click “Save to account”.' }));
+    if (!rows.length) list.append(el('p', { class: 'lc-small', text: home ? 'No comparisons yet. Click “New comparison” to build your first one. It saves to your account automatically.' : 'No saved comparisons yet. Your comparisons save to your account automatically as you work.' }));
     rows.forEach(r => {
       const myLink = activeLinks.find(l => l.comparison_id === r.id);
       const del = el('button', { type: 'button', text: 'Delete' });
@@ -374,9 +415,14 @@
         openLibrary();
       });
       const open = el('button', { type: 'button', class: 'primary', text: 'Open', onclick: async () => {
+        const d = readDraft();
+        if (d && d.currentId === r.id && d.savedAt && new Date(d.savedAt) > new Date(r.updated_at)) {
+          // This computer has newer, not-yet-uploaded changes to this comparison: use them.
+          if (restoreDraft()) { dialog.close(); scheduleCloudSave(); return; }
+        }
         const { data: full, error: e } = await client.from('comparisons').select('id, title, data').eq('id', r.id).single();
         if (e) return notice('Couldn’t open that comparison. Please try again.');
-        try { const st = readComparison(full.data); try { $('comparisonSetup').close(); } catch {} openState(st); currentId = full.id; currentTitle = full.title; dialog.close(); notice('Opened: ' + full.title + '.'); }
+        try { const st = readComparison(full.data); try { $('comparisonSetup').close(); } catch {} openState(st); currentId = full.id; currentTitle = full.title; titleAuto = full.title === defaultTitle(); saveDraftNow(); setSaveState('saved'); dialog.close(); notice('Opened: ' + full.title + '.'); }
         catch { notice('That comparison couldn’t be opened. It may be from an older version.'); }
       } });
       const linkInfo = el('div', { class: 'lc-small' });
@@ -397,16 +443,36 @@
         el('div', { class: 'lc-lib-actions' }, open, del)));
     });
 
+    const named = () => { const v = titleInput.value.trim(); titleAuto = !v || v === defaultTitle(); currentTitle = v || defaultTitle(); };
     const titleInput = el('input', { type: 'text', maxlength: '160', value: currentTitle || defaultTitle(), 'aria-label': 'Comparison name' });
-    const saveBtn = el('button', { type: 'button', class: 'primary', text: currentId ? 'Save changes' : 'Save current comparison', onclick: async () => { currentTitle = titleInput.value.trim() || defaultTitle(); if (await saveToAccount()) openLibrary(); } });
-    const saveNew = el('button', { type: 'button', text: 'Save as new', onclick: async () => { currentTitle = titleInput.value.trim() || defaultTitle(); if (await saveToAccount({ asNew: true })) openLibrary(); } });
+    const saveBtn = el('button', { type: 'button', class: 'primary', text: currentId ? 'Save name' : 'Save current comparison', onclick: async () => { named(); if (await saveToAccount()) openLibrary(); } });
+    const saveNew = el('button', { type: 'button', text: 'Save a copy', onclick: async () => { named(); if (await saveToAccount({ asNew: true })) openLibrary(); } });
     const share = el('button', { type: 'button', text: 'Share current with borrower', onclick: shareCurrent });
 
+    if (home) {
+      const first = (profile && profile.full_name ? profile.full_name.split(/\s+/)[0] : '');
+      const newBtn = el('button', { type: 'button', class: 'primary lc-big', text: '+ New comparison', onclick: () => { dialog.close(); openComparisonSetup(); } });
+      const d = readDraft();
+      const resume = d && !d.currentId && d.state && !d.state.sample
+        ? el('button', { type: 'button', text: 'Continue unsaved comparison' + (d.state.client ? ' for ' + d.state.client : ''), onclick: () => { if (restoreDraft()) dialog.close(); } }) : '';
+      dialog.replaceChildren(
+        el('h2', { id: 'lcLibTitle', text: first ? 'Welcome back, ' + first : 'My comparisons' }),
+        el('p', { text: 'Start a new comparison or open one you’re working on. Everything saves to your account automatically, so you can pick up on any computer.' }),
+        el('div', { class: 'lc-home-actions' }, newBtn, resume),
+        el('h3', { text: 'Your comparisons' }),
+        list,
+        el('div', { class: 'lc-dialog-actions' },
+          el('div', { class: 'lc-file-actions' }, 'Have a backup file?',
+            el('button', { type: 'button', text: 'Open file', onclick: () => { $('load').click(); } })),
+          comparisonStarted ? el('button', { type: 'button', text: 'Back to current comparison', onclick: () => dialog.close() }) : ''));
+      return;
+    }
     dialog.replaceChildren(
       el('h2', { id: 'lcLibTitle', text: 'My comparisons' }),
-      el('p', { text: 'Comparisons saved to your account are available on any device you sign in from.' }),
-      el('div', { class: 'lc-save-row' }, el('label', {}, 'Name', titleInput), saveBtn, currentId ? saveNew : '', share),
-      el('h3', { text: 'Saved' }),
+      el('p', { text: 'Your comparisons save to your account automatically as you work, and are available on any computer you sign in from.' }),
+      el('div', { class: 'lc-save-row' }, el('label', {}, 'Name this comparison', titleInput), saveBtn, currentId ? saveNew : '', share),
+      el('div', { class: 'lc-home-actions' }, el('button', { type: 'button', text: '+ New comparison', onclick: () => { dialog.close(); openComparisonSetup(); } })),
+      el('h3', { text: 'Your comparisons' }),
       list,
       el('div', { class: 'lc-dialog-actions' },
         el('div', { class: 'lc-file-actions' }, 'Backup file:',
@@ -422,13 +488,14 @@
     // File download/open still work, but live in "My comparisons" to keep the toolbar short.
     save.hidden = true;
     load.hidden = true;
-    const quickSave = el('button', { type: 'button', id: 'lcSave', text: 'Save to account', onclick: () => saveToAccount() });
+    const quickSave = el('button', { type: 'button', id: 'lcSave', text: 'Save now', onclick: () => saveToAccount() });
     const lib = el('button', { type: 'button', id: 'lcLibraryBtn', text: 'My comparisons', onclick: openLibrary });
     const share = el('button', { type: 'button', id: 'lcShare', text: 'Share with borrower', onclick: shareCurrent });
     save.before(quickSave, lib, share);
+    quickSave.after(el('span', { id: 'lcSaveState', class: 'lc-save-state', role: 'status', 'aria-live': 'polite' }));
     // Starting a new comparison means the next save is a new record.
     const form = $('setupForm');
-    if (form) form.addEventListener('submit', () => { currentId = null; currentTitle = ''; }, true);
+    if (form) form.addEventListener('submit', () => { currentId = null; currentTitle = ''; titleAuto = true; setTimeout(scheduleCloudSave, 0); }, true);
   }
 
   // Let the setup dialog open a saved comparison from the account too.
@@ -448,27 +515,34 @@
     if (!draftKey || typeof comparisonStarted === 'undefined' || !comparisonStarted) return;
     try {
       const editor = $('editor');
-      localStorage.setItem(draftKey, JSON.stringify({ state, active, currentId, currentTitle,
+      localStorage.setItem(draftKey, JSON.stringify({ state, active, currentId, currentTitle, titleAuto,
         editorHidden: editor ? editor.hidden : true, savedAt: new Date().toISOString() }));
     } catch {}
   }
-  function scheduleDraft() { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraftNow, 400); }
+  function scheduleDraft(e) {
+    clearTimeout(draftTimer); draftTimer = setTimeout(saveDraftNow, 400);
+    // Ignore clicks inside our own dialogs and the toolbar; they don't change the comparison.
+    if (e && e.target && e.target.closest && e.target.closest('#lcLibrary, #lcAccount, header .actions')) return;
+    if (e && e.type === 'click' && !(e.target.closest && e.target.closest('main, #editor, .floating-navigation'))) return;
+    scheduleCloudSave();
+  }
   function flushDraft() {
     // A field still being typed in only updates the comparison when it loses focus.
     try { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); } catch {}
     clearTimeout(draftTimer); saveDraftNow();
   }
+  function readDraft() { try { return JSON.parse(localStorage.getItem(draftKey) || 'null'); } catch { return null; } }
   function restoreDraft() {
-    let d = null;
-    try { d = JSON.parse(localStorage.getItem(draftKey) || 'null'); } catch {}
+    const d = readDraft();
     if (!d || !d.state || !valid(d.state)) return false;
     try { $('comparisonSetup').close(); } catch {}
     openState(d.state);
-    currentId = d.currentId || null; currentTitle = d.currentTitle || '';
+    currentId = d.currentId || null; currentTitle = d.currentTitle || ''; titleAuto = d.titleAuto !== false;
     if (Number.isInteger(d.active) && d.active >= 0 && d.active < state.scenarios.length) { active = d.active; refresh(); }
     if (d.editorHidden) { const ed = $('editor'), t = $('editToggle'); if (ed) ed.hidden = true; if (t) t.textContent = 'Edit scenarios'; try { renderResults(); } catch {} }
     window.scrollTo(0, 0);
     notice('Restored the comparison you were working on.');
+    if (!currentId) scheduleCloudSave();
     return true;
   }
   function watchDraft(userId) {
@@ -483,12 +557,16 @@
     const session = await window.LC.sessionReady;
     if (!session) return;
     watchDraft(session.user.id);
-    restoreDraft();
+    // Refreshing this tab picks up right where you were; a new sign-in or new tab starts on My comparisons.
+    let sameTab = false;
+    try { sameTab = sessionStorage.getItem('lc-tab') === '1'; sessionStorage.setItem('lc-tab', '1'); } catch {}
+    const restored = sameTab && restoreDraft();
     watchTemplateStorage();
     buildDialog();
     addToolbarButtons();
     addSetupOpenFromAccount();
     await Promise.all([loadProfile(session.user.id), syncTemplates(session.user.id)]);
+    if (!restored) { try { $('comparisonSetup').close(); } catch {} openLibrary({ home: true }); }
   }
 
   if (window.LC.shared) sharedView(); else signedIn();
