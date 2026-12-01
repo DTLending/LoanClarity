@@ -13,6 +13,8 @@
   const hsInput = document.getElementById('headshotFile');
   const hsRemove = document.getElementById('headshotRemove');
   let user = null, logoPath = null, headshotPath = null;
+  const setupMode = new URLSearchParams(location.search).has('setup');
+  const REQUIRED = { full_name: 'your full name', company_name: 'your company / brand name', nmls_id: 'your NMLS ID', phone: 'a phone number', contact_email: 'an email for borrowers' };
 
   function showHeadshot(path) {
     hsPreview.replaceChildren();
@@ -51,6 +53,13 @@
     const { data: p, error } = await client.from('profiles').select('*').eq('id', user.id).maybeSingle();
     if (error) return setStatus(pStatus, 'Couldn’t load your profile. Refresh to try again.', 'error');
     if (p) { FIELDS.forEach(f => { form[f].value = p[f] || ''; }); logoPath = p.logo_path || null; headshotPath = p.headshot_path || null; }
+    if (!form.contact_email.value) form.contact_email.value = user.email || '';
+    if (setupMode || (p && !p.setup_completed_at)) {
+      document.getElementById('setupWelcome').hidden = false;
+      document.getElementById('profileIntro').hidden = true;
+      document.getElementById('profileSave').textContent = 'Finish setup and open Loan Clarity';
+      document.body.classList.add('lc-setup');
+    }
     setColors({ brand_color: (p && p.brand_color) || COLOR_DEFAULTS.brand_color, brand_accent: (p && p.brand_accent) || COLOR_DEFAULTS.brand_accent });
     showLogo(logoPath);
     showHeadshot(headshotPath);
@@ -60,6 +69,9 @@
     e.preventDefault();
     const row = {};
     FIELDS.forEach(f => { row[f] = form[f].value.trim(); });
+    const missing = Object.keys(REQUIRED).filter(f => !row[f]);
+    if (missing.length) { form[missing[0]].focus(); return setStatus(pStatus, 'Please add ' + missing.map(f => REQUIRED[f]).join(', ') + '.', 'error'); }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(row.contact_email)) return setStatus(pStatus, 'Please enter a valid email for borrowers.', 'error');
     for (const f of ['nmls_id', 'company_nmls']) {
       if (row[f] && !/^\d{1,12}$/.test(row[f])) return setStatus(pStatus, 'NMLS IDs should be numbers only.', 'error');
       if (!row[f]) row[f] = null;
@@ -70,9 +82,12 @@
       row[f] = /^#[0-9a-f]{6}$/.test(v) && v !== COLOR_DEFAULTS[f] ? v : null;
     }
     busy(form, true);
+    const finishing = document.body.classList.contains('lc-setup');
+    if (finishing) row.setup_completed_at = new Date().toISOString();
     const { error } = await client.from('profiles').update(row).eq('id', user.id);
     busy(form, false);
     if (error) return setStatus(pStatus, 'Couldn’t save your profile. Please try again.', 'error');
+    if (finishing) { setStatus(pStatus, 'All set! Opening Loan Clarity…', 'ok'); return setTimeout(() => location.replace('/app'), 600); }
     setStatus(pStatus, 'Profile saved. New comparisons and share links will use it.', 'ok');
   });
 

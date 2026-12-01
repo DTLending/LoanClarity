@@ -15,3 +15,6 @@ Run every root `test-*.cjs` with Node, JavaScript syntax checks and `git diff --
 Update the common file-hash baseline only after reconciling and validating. Publish the same files to both repositories, verify the GitHub tree and successful Sites deployment. If either side fails, report the partial sync and retry safely from the recorded baseline; do not claim both are synchronized.
 
 An hourly ChatGPT automation checks for drift; it is not an instantaneous GitHub push integration. Changes must be committed to GitHub or saved to Sites to be visible. Local unsaved edits and browser-stored loan data are outside this workflow.
+
+## Accounts (merged Dec 1, 2026, approved by Nick)
+phase1-accounts is now part of main: `/` is the public landing page, the tool lives at `/app` (dist/app.html) behind Supabase sign-in, `/account` is the LO profile and first-login setup. Cloudflare Pages (project `loanclarity`) deploys main automatically and uses `dist/_headers` and `dist/_redirects`. Database migrations are in `supabase/migrations/`. See ACCOUNTS.md.

@@ -1,0 +1,29 @@
+<!doctype html><html lang="en" class="lc-locked"><head><meta charset="utf-8"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Account | Loan Clarity</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/auth/site.css?v=1"><link rel="stylesheet" href="/auth/gate.css?v=1"></head><body>
+<header class="lc-top"><div class="lc-wrap"><a class="lc-logo" href="/app">Loan <em>Clarity</em></a><nav class="lc-nav"><a class="lc-btn" href="/app">Back to comparisons</a><button type="button" class="lc-btn" id="signOut">Sign out</button></nav></div></header>
+<main class="lc-auth"><div class="lc-account-page">
+<section class="lc-panel lc-panel-wide"><div class="lc-eyebrow">Your branding</div><h1>Profile</h1><p>This is what borrowers see on your comparisons, PDFs and share links.</p>
+<form id="profileForm" class="lc-form lc-two-col" novalidate>
+<label>Full name<input type="text" name="full_name" maxlength="120" autocomplete="name"></label>
+<label>Title <small>(e.g. Loan Officer)</small><input type="text" name="title" maxlength="120"></label>
+<label>Your NMLS ID<input type="text" name="nmls_id" inputmode="numeric" maxlength="12"></label>
+<label>Company name<input type="text" name="company_name" maxlength="160" autocomplete="organization"></label>
+<label>Company NMLS ID<input type="text" name="company_nmls" inputmode="numeric" maxlength="12"></label>
+<label>Phone<input type="text" name="phone" maxlength="40" autocomplete="tel"></label>
+<label>Email shown to borrowers<input type="email" name="contact_email" maxlength="200" autocomplete="email"></label>
+<label>Website<input type="text" name="website" maxlength="300" placeholder="https://"></label>
+<label class="lc-span-2">Tagline <small>(optional)</small><input type="text" name="tagline" maxlength="160"></label>
+<div class="lc-span-2 lc-logo-field"><div><strong>Logo</strong><p class="lc-small">PNG, JPG or WebP, up to 1 MB. A wide logo on a transparent background looks best.</p><input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp"> <button type="button" class="lc-btn" id="logoRemove" hidden>Remove logo</button></div><div id="logoPreview" class="lc-logo-preview"></div></div>
+<div class="lc-span-2 lc-logo-field"><div><strong>Headshot</strong><p class="lc-small">PNG, JPG or WebP, up to 1 MB. A square photo works best; it shows on borrower share links.</p><input type="file" id="headshotFile" accept="image/png,image/jpeg,image/webp"> <button type="button" class="lc-btn" id="headshotRemove" hidden>Remove headshot</button></div><div id="headshotPreview" class="lc-logo-preview lc-headshot-preview"></div></div><div class="lc-span-2 lc-color-field"><strong>Brand colors</strong><p class="lc-small">Main color is used for headings, buttons and text accents; accent color for highlights. For a black-and-white brand, choose black and a dark gray.</p><div class="lc-color-row"><label>Main color <input type="color" name="brand_color" value="#122c44"></label><label>Accent color <input type="color" name="brand_accent" value="#aa7d36"></label><button type="button" class="lc-btn" id="colorsBW">Black &amp; white</button><button type="button" class="lc-btn" id="colorsReset">Loan Clarity default</button></div></div>
+<button type="submit" class="lc-btn lc-btn-primary lc-span-2">Save profile</button>
+</form><p id="profileStatus" class="lc-status" role="status" aria-live="polite"></p>
+</section>
+<section class="lc-panel lc-panel-wide"><div class="lc-eyebrow">Security</div><h1>Change password</h1>
+<form id="passwordForm" class="lc-form lc-two-col" novalidate>
+<label>New password <small>(at least 10 characters)</small><input type="password" name="password" autocomplete="new-password" minlength="10"></label>
+<label>Confirm new password<input type="password" name="confirm" autocomplete="new-password" minlength="10"></label>
+<button type="submit" class="lc-btn lc-span-2">Update password</button>
+</form><p id="passwordStatus" class="lc-status" role="status" aria-live="polite"></p>
+<p class="lc-small">Signed in as <strong id="accountEmail"></strong></p>
+</section>
+</div></main>
+<script src="/vendor/supabase-2.119.1.js"></script><script src="/auth/config.js?v=1"></script><script src="/auth/auth.js?v=1"></script><script src="/auth/account.js?v=1"></script></body></html>

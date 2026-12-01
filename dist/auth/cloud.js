@@ -201,6 +201,8 @@
     const { data } = await client.from('profiles').select('*').eq('id', userId).maybeSingle();
     profile = data || null;
     if (!profile) return;
+    // First login: send the loan officer to the setup page until it has been completed once.
+    if (!profile.setup_completed_at) { location.replace('/account?setup=1'); return; }
     branding = brandingFromProfile(profile);
     applyBranding(branding);
     const line = advisorLine(branding);
