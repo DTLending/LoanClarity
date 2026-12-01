@@ -57,3 +57,12 @@ html.lc-locked body{visibility:hidden}
 .lc-save-state{align-self:center;font-size:12px;color:var(--muted);white-space:nowrap}
 .lc-save-state.lc-save-error{color:#9e392c;white-space:normal;max-width:260px}
 @media print{.lc-save-state{display:none}}
+.lc-required-notice{font-size:16px;font-weight:700;color:var(--navy);background:#fff;border:2px solid var(--navy);border-radius:8px;padding:10px 14px;margin:0 0 16px}
+.lc-compliance{font-size:12px;line-height:1.5;color:var(--muted);border-top:1px solid var(--line);margin-top:28px;padding-top:16px}
+.lc-compliance p{margin:0 0 8px}
+.lc-compliance a{color:inherit}
+.lc-lo-disclosures{white-space:pre-line}
+.lc-eho{display:flex;align-items:center;gap:10px;margin:4px 0 10px;color:var(--ink)}
+.lc-eho-logo{width:34px;height:34px;flex:none;color:var(--ink)}
+.lc-software{font-size:11px}
+@media print{.lc-required-notice{font-size:12pt;border-width:1.5pt;margin:0 0 8pt;break-inside:avoid}.lc-compliance{font-size:8pt;margin-top:10pt;padding-top:8pt;break-inside:avoid}.lc-software{font-size:7pt}.lc-eho-logo{width:22pt;height:22pt}.lc-compliance a{text-decoration:none}}

@@ -35,7 +35,7 @@
       full_name: p.full_name || '', nmls_id: p.nmls_id || '', title: p.title || '',
       company_name: p.company_name || '', company_nmls: p.company_nmls || '',
       phone: p.phone || '', contact_email: p.contact_email || '', website: p.website || '',
-      tagline: p.tagline || '', logo_url: logoUrl(p.logo_path),
+      tagline: p.tagline || '', logo_url: logoUrl(p.logo_path), disclosures: p.disclosures || '',
       headshot_url: logoUrl(p.headshot_path), brand_color: p.brand_color || '', brand_accent: p.brand_accent || ''
     };
   }
@@ -75,10 +75,25 @@
     if (eyebrow && b.company_name) eyebrow.textContent = b.company_name.toUpperCase();
   }
 
+  // Licensing line (LO + company NMLS, NMLS Consumer Access) and the LO's own required disclosures.
+  function renderCompliance(b) {
+    const lic = $('lcLicensing'), extra = $('lcDisclosures');
+    if (lic) {
+      lic.replaceChildren();
+      const parts = [];
+      if (b.full_name) parts.push(b.full_name + (b.nmls_id ? ', NMLS #' + b.nmls_id : ''));
+      if (b.company_name) parts.push(b.company_name + (b.company_nmls ? ', NMLS #' + b.company_nmls : ''));
+      if (parts.length) lic.append(parts.join(' · ') + '. ');
+      lic.append('For licensing information, go to: ', el('a', { href: 'https://www.nmlsconsumeraccess.org', target: '_blank', rel: 'noopener', text: 'www.nmlsconsumeraccess.org' }));
+    }
+    if (extra) { extra.textContent = (b.disclosures || '').trim(); extra.hidden = !extra.textContent; }
+  }
+
   function applyBranding(b) {
     if (!b) return;
     applyColors(b);
     renderAdvisorCard(b);
+    renderCompliance(b);
     const mark = $('lcMark'), company = $('lcCompany'), sub = $('lcSubline');
     if (mark) {
       mark.textContent = '';
