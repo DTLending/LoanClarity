@@ -439,9 +439,51 @@
     fileBtn.before(el('button', { type: 'button', text: 'Open from my account', onclick: () => { openLibrary(); } }));
   }
 
+  // ---------- Keep work in progress through refresh / closing the tab ----------
+  // The open comparison is saved in this browser (per loan officer) on every change and restored
+  // on the next load, so a refresh never sends the LO back to an empty setup screen.
+  const DRAFT_PREFIX = 'lc-draft-v1:';
+  let draftKey = null, draftTimer = null;
+  function saveDraftNow() {
+    if (!draftKey || typeof comparisonStarted === 'undefined' || !comparisonStarted) return;
+    try {
+      const editor = $('editor');
+      localStorage.setItem(draftKey, JSON.stringify({ state, active, currentId, currentTitle,
+        editorHidden: editor ? editor.hidden : true, savedAt: new Date().toISOString() }));
+    } catch {}
+  }
+  function scheduleDraft() { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraftNow, 400); }
+  function flushDraft() {
+    // A field still being typed in only updates the comparison when it loses focus.
+    try { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); } catch {}
+    clearTimeout(draftTimer); saveDraftNow();
+  }
+  function restoreDraft() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(draftKey) || 'null'); } catch {}
+    if (!d || !d.state || !valid(d.state)) return false;
+    try { $('comparisonSetup').close(); } catch {}
+    openState(d.state);
+    currentId = d.currentId || null; currentTitle = d.currentTitle || '';
+    if (Number.isInteger(d.active) && d.active >= 0 && d.active < state.scenarios.length) { active = d.active; refresh(); }
+    if (d.editorHidden) { const ed = $('editor'), t = $('editToggle'); if (ed) ed.hidden = true; if (t) t.textContent = 'Edit scenarios'; try { renderResults(); } catch {} }
+    window.scrollTo(0, 0);
+    notice('Restored the comparison you were working on.');
+    return true;
+  }
+  function watchDraft(userId) {
+    draftKey = DRAFT_PREFIX + userId;
+    ['input', 'change', 'click', 'drop'].forEach(ev => document.addEventListener(ev, scheduleDraft, true));
+    window.addEventListener('beforeunload', flushDraft);
+    window.addEventListener('pagehide', flushDraft);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) flushDraft(); });
+  }
+
   async function signedIn() {
     const session = await window.LC.sessionReady;
     if (!session) return;
+    watchDraft(session.user.id);
+    restoreDraft();
     watchTemplateStorage();
     buildDialog();
     addToolbarButtons();

@@ -9,7 +9,7 @@
   const toLogin = () => location.replace('/login?next=' + encodeURIComponent(location.pathname + location.search));
 
   window.LC.signOut = async () => {
-    try { TEMPLATE_KEYS.forEach(k => localStorage.removeItem(k)); } catch {}
+    try { TEMPLATE_KEYS.forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('lc-draft-v1:')).forEach(k => localStorage.removeItem(k)); } catch {}
     await client.auth.signOut();
     location.replace('/login?signedout=1');
   };
