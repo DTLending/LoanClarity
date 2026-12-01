@@ -40,7 +40,7 @@
   }
 
   document.getElementById('signOut').addEventListener('click', async () => {
-    try { ['dtl-closing-cost-templates-v1', 'loan-clarity-hidden-builtins-v1', 'lc-template-owner'].forEach(k => localStorage.removeItem(k)); } catch {}
+    try { ['dtl-closing-cost-templates-v1', 'loan-clarity-hidden-builtins-v1', 'lc-template-owner'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('lc-draft-v1:')).forEach(k => localStorage.removeItem(k)); } catch {}
     await client.auth.signOut();
     location.replace('/login?signedout=1');
   });
