@@ -57,7 +57,7 @@
     if (setupMode || (p && !p.setup_completed_at)) {
       document.getElementById('setupWelcome').hidden = false;
       document.getElementById('profileIntro').hidden = true;
-      document.getElementById('profileSave').textContent = 'Finish setup and open Loan Clarity';
+      document.getElementById('profileSave').textContent = 'Finish setup and open LoanClarity';
       document.body.classList.add('lc-setup');
     }
     setColors({ brand_color: (p && p.brand_color) || COLOR_DEFAULTS.brand_color, brand_accent: (p && p.brand_accent) || COLOR_DEFAULTS.brand_accent });
@@ -87,7 +87,7 @@
     const { error } = await client.from('profiles').update(row).eq('id', user.id);
     busy(form, false);
     if (error) return setStatus(pStatus, 'Couldn’t save your profile. Please try again.', 'error');
-    if (finishing) { setStatus(pStatus, 'All set! Opening Loan Clarity…', 'ok'); return setTimeout(() => location.replace('/app'), 600); }
+    if (finishing) { setStatus(pStatus, 'All set! Opening LoanClarity…', 'ok'); return setTimeout(() => location.replace('/app'), 600); }
     setStatus(pStatus, 'Profile saved. New comparisons and share links will use it.', 'ok');
   });
 

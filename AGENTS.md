@@ -18,3 +18,6 @@ An hourly ChatGPT automation checks for drift; it is not an instantaneous GitHub
 
 ## Accounts (merged Dec 1, 2026, approved by Nick)
 phase1-accounts is now part of main: `/` is the public landing page, the tool lives at `/app` (dist/app.html) behind Supabase sign-in, `/account` is the LO profile and first-login setup. Cloudflare Pages (project `loanclarity`) deploys main automatically and uses `dist/_headers` and `dist/_redirects`. Database migrations are in `supabase/migrations/`. See ACCOUNTS.md.
+
+## Branding
+Always spell the product name exactly `LoanClarity`, as one word with capital L and C, in all user-facing text, page titles, logos, and exports. Color styling may divide the letters into elements, but must not insert a space or line break.

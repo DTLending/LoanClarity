@@ -1,4 +1,4 @@
-// Loan Clarity site settings.
+// LoanClarity site settings.
 // The URL and publishable key below are public by design (Supabase "publishable" key).
 // Never put a secret/service-role key in this file.
 window.LC_CONFIG = Object.freeze({

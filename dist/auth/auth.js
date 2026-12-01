@@ -1,4 +1,4 @@
-// Shared account helpers for Loan Clarity pages. Requires vendor/supabase-*.js and auth/config.js.
+// Shared account helpers for LoanClarity pages. Requires vendor/supabase-*.js and auth/config.js.
 (function () {
   const cfg = window.LC_CONFIG;
   const client = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_PUBLISHABLE_KEY, {

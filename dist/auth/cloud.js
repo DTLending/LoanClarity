@@ -1,4 +1,4 @@
-// Connects the Loan Clarity tool to the loan officer's account:
+// Connects the LoanClarity tool to the loan officer's account:
 //   - LO branding from their profile (replaces the old hard-coded branding)
 //   - Save / open / delete comparisons in the account
 //   - Read-only borrower share links (/view#<token>)

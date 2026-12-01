@@ -1,4 +1,4 @@
-// Keeps the Loan Clarity tool behind sign-in and adds the account bar.
+// Keeps the LoanClarity tool behind sign-in and adds the account bar.
 // Exception: /view is the public, read-only borrower page (handled by cloud.js).
 (function () {
   const { client } = window.LC;

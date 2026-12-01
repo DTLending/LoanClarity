@@ -12,7 +12,7 @@
     updateForm.hidden = false;
     title.textContent = invited ? 'Welcome! Set your password' : 'Choose a new password';
     const intro = title.nextElementSibling;
-    if (intro && invited) intro.textContent = 'You’ve been invited to Loan Clarity. Choose a password to finish setting up your account.';
+    if (intro && invited) intro.textContent = 'You’ve been invited to LoanClarity. Choose a password to finish setting up your account.';
   }
 
   client.auth.onAuthStateChange(event => { if (event === 'PASSWORD_RECOVERY') showUpdate(); });
