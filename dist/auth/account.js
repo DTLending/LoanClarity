@@ -7,14 +7,14 @@
   const preview = document.getElementById('logoPreview');
   const fileInput = document.getElementById('logoFile');
   const removeBtn = document.getElementById('logoRemove');
-  const FIELDS = ['full_name', 'title', 'nmls_id', 'company_name', 'company_nmls', 'phone', 'contact_email', 'website', 'tagline'];
+  const FIELDS = ['full_name', 'title', 'nmls_id', 'company_name', 'company_nmls', 'phone', 'contact_email', 'website', 'tagline', 'disclosures'];
   const COLOR_DEFAULTS = { brand_color: '#122c44', brand_accent: '#aa7d36' };
   const hsPreview = document.getElementById('headshotPreview');
   const hsInput = document.getElementById('headshotFile');
   const hsRemove = document.getElementById('headshotRemove');
   let user = null, logoPath = null, headshotPath = null;
   const setupMode = new URLSearchParams(location.search).has('setup');
-  const REQUIRED = { full_name: 'your full name', company_name: 'your company / brand name', nmls_id: 'your NMLS ID', phone: 'a phone number', contact_email: 'an email for borrowers' };
+  const REQUIRED = { full_name: 'your full name', company_name: 'your company / brand name', nmls_id: 'your NMLS ID', company_nmls: 'your company NMLS ID', phone: 'a phone number', contact_email: 'an email for borrowers' };
 
   function showHeadshot(path) {
     hsPreview.replaceChildren();

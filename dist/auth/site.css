@@ -73,3 +73,4 @@ a{color:var(--navy)}
 .lc-setup-welcome h1{margin-top:6px}
 .lc-setup-steps{margin:0 0 8px 20px;color:var(--ink);line-height:1.7}
 .lc-setup .lc-nav a[href='/app']{display:none}
+.lc-form textarea{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #bdc9d0;border-radius:6px;font:inherit;resize:vertical}
