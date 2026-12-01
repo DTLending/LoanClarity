@@ -12,10 +12,14 @@ if(/title|settlement|survey/i.test(f.name))return 'C';
 return 'B';
 }
 function leSelect(f,i){return '<select aria-label="LE section" data-fee="'+i+'" data-key="leSection">'+Object.entries(leSections).map(([key,label])=>'<option value="'+key+'" '+(leSection(f)===key?'selected':'')+'>'+key+'. '+label+'</option>').join('')+'</select>';}
-function groupLE(fees,columns,row,pointsHtml=''){
+// Client-facing group names. Comparisons are not Loan Estimates, so borrowers never see the
+// Loan Estimate's lettered section headings (Reg Z comment 19(e)(2)(ii)-1); the letters stay on the LO's editing screen only.
+const clientSectionLabels={A:'Lender fees',B:'Required services from providers the lender chooses',C:'Title, settlement and other services',E:'Taxes and recording fees',F:'Prepaid items',G:'Escrow deposit',H:'Other costs'};
+function groupClientSections(fees,columns,row,pointsHtml=''){return groupLE(fees,columns,row,pointsHtml,true);}
+function groupLE(fees,columns,row,pointsHtml='',client=false){
 return Object.entries(leSections).map(([key,label])=>{
 const items=fees.map((f,i)=>({f,i})).filter(x=>leSection(x.f)===key);
 if(!items.length&&!(key==='A'&&pointsHtml))return '';
-return '<tr class="le-section"><th colspan="'+columns+'">'+key+'. '+label+'</th></tr>'+(key==='A'?pointsHtml:'')+items.map(x=>row(x.f,x.i)).join('');
+return '<tr class="le-section"><th colspan="'+columns+'">'+(client?clientSectionLabels[key]:key+'. '+label)+'</th></tr>'+(key==='A'?pointsHtml:'')+items.map(x=>row(x.f,x.i)).join('');
 }).join('');
 }
