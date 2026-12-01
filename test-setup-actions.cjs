@@ -7,7 +7,7 @@ nodes.setupNew.onclick();
 assert.equal(nodes.setupTransaction.focused,true);
 assert.equal(nodes.setupClient.value,'Keep unfinished borrower entry');
 nodes.setupOpen.onclick();assert.equal(get('file').clicked,true);
-const html=fs.readFileSync('dist/index.html','utf8');
+const html=fs.readFileSync('dist/app.html','utf8');
 assert.equal((html.match(/id="setupOpen"/g)||[]).length,1);
 assert(html.indexOf('id="setupNew"')<html.indexOf('id="setupTitle"'));
 assert(html.indexOf('id="setupOpen"')<html.indexOf('id="setupTitle"'));
