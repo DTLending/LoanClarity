@@ -1,0 +1,412 @@
+{
+  "format": "dtl-fee-templates-v1",
+  "templates": [
+    {
+      "id": "custom-c597b0b7-861c-46ba-8a2c-0a0c0e9beece",
+      "name": "Non-QM Broker",
+      "fees": [
+        {
+          "name": "Origination fee",
+          "amount": 2,
+          "category": "Loan / third-party",
+          "mode": "loan_percent",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Underwriting",
+          "amount": 1699,
+          "category": "Loan / third-party",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Appraisal",
+          "amount": 640,
+          "category": "Loan / third-party",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Credit report",
+          "amount": 133,
+          "category": "Loan / third-party",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Settlement/Closing Fee",
+          "amount": 350,
+          "category": "Loan / third-party",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing",
+          "leSection": "C"
+        },
+        {
+          "name": "Lenders Title Ins.",
+          "amount": 1012.5,
+          "category": "Loan / third-party",
+          "mode": "mn_title",
+          "payer": "Borrower",
+          "timing": "At closing",
+          "leSection": "C"
+        },
+        {
+          "name": "Title Services",
+          "amount": 775,
+          "category": "Loan / third-party",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing",
+          "leSection": "C"
+        },
+        {
+          "name": "Title - Owner’s Title Insurance",
+          "amount": 0,
+          "category": "Loan / third-party",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Deed recording",
+          "amount": 46,
+          "category": "Government fees",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Mortgage recording",
+          "amount": 46,
+          "category": "Government fees",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "MN Mortgage Registration Tax (estimate)",
+          "amount": 2.3,
+          "category": "Government fees",
+          "mode": "loan_per_thousand",
+          "payer": "Borrower",
+          "timing": "At closing",
+          "code": "mn_mrt"
+        },
+        {
+          "name": "Conservation Fee (estimate)",
+          "amount": 5,
+          "category": "Government fees",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing",
+          "code": "mn_conservation"
+        },
+        {
+          "name": "Realtor admin fee",
+          "amount": 0,
+          "category": "Realtor fees",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Borrower-paid Realtor commission",
+          "amount": 0,
+          "category": "Realtor fees",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Prepaid interest",
+          "amount": 1,
+          "category": "Prepaid interest",
+          "mode": "days",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Homeowners Ins",
+          "amount": 12,
+          "category": "Prepaids",
+          "mode": "insurance_months",
+          "payer": "Borrower",
+          "timing": "At closing",
+          "leSection": "F"
+        },
+        {
+          "name": "Real Estate Taxes",
+          "amount": 3,
+          "category": "Prepaids",
+          "mode": "tax_months",
+          "payer": "Borrower",
+          "timing": "At closing",
+          "leSection": "F"
+        },
+        {
+          "name": "Homeowners Ins",
+          "amount": 2,
+          "category": "Escrows",
+          "mode": "escrow_insurance",
+          "payer": "Borrower",
+          "timing": "At closing",
+          "leSection": "G"
+        },
+        {
+          "name": "Real Estate Taxes",
+          "amount": 3,
+          "category": "Escrows",
+          "mode": "escrow_tax",
+          "payer": "Borrower",
+          "timing": "At closing",
+          "leSection": "G"
+        },
+        {
+          "name": "UW Fee",
+          "amount": 1699,
+          "category": "Loan / third-party",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing",
+          "leSection": "A"
+        },
+        {
+          "name": "Doc Prep",
+          "amount": 200,
+          "category": "Loan / third-party",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing",
+          "leSection": "A"
+        },
+        {
+          "name": "LLC Review",
+          "amount": 250,
+          "category": "Loan / third-party",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing",
+          "leSection": "B"
+        }
+      ]
+    },
+    {
+      "id": "custom-a7c1957d-5e0b-469c-b190-925fbb38897a",
+      "name": "MN W/Orig Fee",
+      "fees": [
+        {
+          "name": "Underwriting fee",
+          "amount": 1395,
+          "leSection": "A",
+          "category": "Loan / third-party",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Discount points",
+          "amount": 0,
+          "leSection": "A",
+          "category": "Loan / third-party",
+          "mode": "loan_percent",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Appraisal fee",
+          "amount": 640,
+          "leSection": "B",
+          "category": "Loan / third-party",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Credit report",
+          "amount": 133,
+          "leSection": "B",
+          "category": "Loan / third-party",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Flood cert fee",
+          "amount": 8,
+          "leSection": "B",
+          "category": "Loan / third-party",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "MERS registration fee",
+          "amount": 24.95,
+          "leSection": "B",
+          "category": "Loan / third-party",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Processing fee",
+          "amount": 995,
+          "leSection": "B",
+          "category": "Loan / third-party",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Tax service fee",
+          "amount": 80,
+          "leSection": "B",
+          "category": "Loan / third-party",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Title Services",
+          "amount": 775,
+          "category": "Loan / third-party",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing",
+          "leSection": "C"
+        },
+        {
+          "name": "Lenders Title Ins.",
+          "amount": 0,
+          "category": "Loan / third-party",
+          "mode": "mn_title",
+          "payer": "Borrower",
+          "timing": "At closing",
+          "leSection": "C"
+        },
+        {
+          "name": "Owner’s title insurance",
+          "amount": 500,
+          "leSection": "C",
+          "category": "Loan / third-party",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Settlement/Closing Fee",
+          "amount": 375,
+          "category": "Loan / third-party",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing",
+          "leSection": "C"
+        },
+        {
+          "name": "County tax stamp",
+          "amount": 5,
+          "leSection": "E",
+          "category": "Government fees",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Recording fees — deed",
+          "amount": 46,
+          "leSection": "E",
+          "category": "Government fees",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Recording fees — mortgage",
+          "amount": 46,
+          "leSection": "E",
+          "category": "Government fees",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Transfer tax ($2.40 per $1,000 of purchase price)",
+          "amount": 0.24,
+          "leSection": "E",
+          "category": "Government fees",
+          "mode": "percent",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Prepaid hazard insurance",
+          "amount": 12,
+          "leSection": "F",
+          "category": "Prepaids",
+          "mode": "insurance_months",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Prepaid interest",
+          "amount": 5,
+          "leSection": "F",
+          "category": "Prepaid interest",
+          "mode": "days",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Property taxes",
+          "amount": 3,
+          "leSection": "F",
+          "category": "Prepaids",
+          "mode": "tax_months",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Initial escrow hazard insurance",
+          "amount": 2,
+          "leSection": "G",
+          "category": "Escrows",
+          "mode": "escrow_insurance",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Initial escrow property taxes",
+          "amount": 3,
+          "leSection": "G",
+          "category": "Escrows",
+          "mode": "escrow_tax",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Realtor admin fee",
+          "amount": 799,
+          "leSection": "H",
+          "category": "Realtor fees",
+          "mode": "dollars",
+          "payer": "Borrower",
+          "timing": "At closing"
+        },
+        {
+          "name": "Orig Fee",
+          "amount": 2,
+          "category": "Loan / third-party",
+          "mode": "loan_percent",
+          "payer": "Borrower",
+          "timing": "At closing",
+          "leSection": "A"
+        }
+      ]
+    }
+  ]
+}
