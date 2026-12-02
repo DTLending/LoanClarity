@@ -46,8 +46,8 @@
     "dist/_headers": "e6dad58bf5d5ee773f0a6417608c2de9e4427bad591135aa3fce8b93cb0e2db3",
     "dist/_redirects": "357ef620f2bde1619e34eb61a7dca6b5c78e099f6ae875dbfdd892f36832072c",
     "dist/account.html": "7c075c69cd89bfa8c4d0efcec92cdb589fb982c65727802e25f0b1115ccf7d15",
-    "dist/app.html": "458307ec0422e1c132cc21d182e1fa95ff74af1f3ba362a62aa87e73015498ea",
-    "dist/app.js": "521a87f9efe5ef370f45c05aea0660b3ad232280d579c5c27f0ca49454cb6c4a",
+    "dist/app.html": "8ccf6518d14c204348f03df63aab436db14e0ef5d051145c009fa2dcdc18f378",
+    "dist/app.js": "29decb83765b5b6167118915028d67d9fe28dc44c902062bbec298950921021b",
     "dist/apr-ui.js": "e1cd430188131617353f11a03ea16102bad179002bc7e82b5d0afa45eb632a5d",
     "dist/apr.css": "251170fdca40c630eacf756bd3eab30e63ba1d21ba8b03c5f23169ed982bfbd3",
     "dist/apr.js": "673401ba6f7d148bcb1a1ae7512288029f207c6eb100c35809055e0a869f8d20",
@@ -66,7 +66,7 @@
     "dist/favicon.svg": "6823a23463c15ec38b93604db8869f1d9b6a6789afdafca5a0490f2d4ebad195",
     "dist/guide.js": "4e5e4f2b313410d9a45c389651220214402c36fc65a3297247393bb552458b8c",
     "dist/index.html": "80b56061b289d0502b69d6fa25dc3576a831d3e994b755a2f017bfb95c653a2a",
-    "dist/le-sections.js": "789e28b32aad206bfa1e2217b0a4f319d88f794709a90c7d95b104ce82b17eed",
+    "dist/le-sections.js": "ab3f53c787ed523ecad4c18316d1301cee11c537e62969bf728326d95440a746",
     "dist/legal.css": "6a642214a22c992f6113a0a3330e2eec5f623a910f67687742fe7c235bfac0b4",
     "dist/login.html": "71382e8230247e3bfd58c4d34a47bae2b124a5ac81bf2ca9a6d6c588e71a4df0",
     "dist/model.js": "071774b7a7026ffe93b2c18d1af76f5c5588343c0861d0a73ac563fe7d5ae66e",
@@ -105,6 +105,14 @@
     "test-title.cjs": "00cc38d340006909b618483cc8044bbeb56e2c7e79a4d761ff1ead1e5921f5db",
     "test-usda.cjs": "906d7ed2155a150ef839ca444bd7a340bb0b08443ed3be1b4d9ed8d658c62a04",
     "test-view-switch.cjs": "ff4da0e726086bfa0b3da1df307e28da5d111b1e172cfebd77d4ac052d5775b4",
-    "test-workflow.cjs": "96ee9936b1209ceeb871758263ed7d6f51dd5a377faaab9133d60b5ae1ef11a8"
+    "test-workflow.cjs": "96ee9936b1209ceeb871758263ed7d6f51dd5a377faaab9133d60b5ae1ef11a8",
+    "backups/2026-12-01_before-plain-cost-groups/dist/app.js": "521a87f9efe5ef370f45c05aea0660b3ad232280d579c5c27f0ca49454cb6c4a",
+    "backups/2026-12-01_before-plain-cost-groups/dist/le-sections.js": "789e28b32aad206bfa1e2217b0a4f319d88f794709a90c7d95b104ce82b17eed",
+    "supabase/email-templates/README.md": "113c35cabc6bad1f6de0c37ecf33dd30504fb19239894d4f895525b58c26719a",
+    "supabase/email-templates/change-email.html": "813b1628edbd01d6509d0ddadafca3dbc49d73a8a49b0f14b18d73488ad1d679",
+    "supabase/email-templates/confirm-signup.html": "2be1dbf6955ff5d4bb8b08c03c12d8fca8bb04440a8cc0c3c2fee9529c59cbe3",
+    "supabase/email-templates/invite.html": "a130399cff9b63eddf86a28677dfe43f29e5aa81557532e5fbf513d44414c595",
+    "supabase/email-templates/magic-link.html": "86d506e968262d7910406a5a9db2faed073182134f58a35256654305bac569e9",
+    "supabase/email-templates/reset-password.html": "1df98737aee74bb18e60f149cf70e5e18888c0cc34464a5e6c769f6094c207d1"
   }
 }
