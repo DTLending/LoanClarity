@@ -89,6 +89,35 @@
     if (extra) { extra.textContent = (b.disclosures || '').trim(); extra.hidden = !extra.textContent; }
   }
 
+
+  // Trim empty margins (transparent or near-white) around a logo so it fills its space.
+  // Returns a PNG/JPEG blob URL, or null if nothing to trim or the image can't be read.
+  async function trimmedImage(src) {
+    try {
+      const img = new Image(); img.crossOrigin = 'anonymous'; img.src = src;
+      await img.decode();
+      const max = 1200, scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.max(1, Math.round(img.naturalWidth * scale)), h = Math.max(1, Math.round(img.naturalHeight * scale));
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
+      const d = ctx.getImageData(0, 0, w, h).data;
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4, a = d[i + 3];
+        if (a > 16 && !(d[i] > 242 && d[i + 1] > 242 && d[i + 2] > 242)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+      if (x1 < 0) return null;
+      const pad = Math.round(Math.max(x1 - x0, y1 - y0) * 0.03);
+      x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(w - 1, x1 + pad); y1 = Math.min(h - 1, y1 + pad);
+      const tw = x1 - x0 + 1, th = y1 - y0 + 1;
+      if (tw > w * 0.92 && th > h * 0.92) return null;
+      const out = document.createElement('canvas'); out.width = tw; out.height = th;
+      out.getContext('2d').drawImage(c, x0, y0, tw, th, 0, 0, tw, th);
+      const blob = await new Promise(r => out.toBlob(r, 'image/png'));
+      return blob ? URL.createObjectURL(blob) : null;
+    } catch { return null; }
+  }
+
   function applyBranding(b) {
     if (!b) return;
     applyColors(b);
@@ -97,7 +126,13 @@
     const mark = $('lcMark'), company = $('lcCompany'), sub = $('lcSubline');
     if (mark) {
       mark.textContent = '';
-      if (b.logo_url) { mark.classList.add('lc-logo-mark'); mark.append(el('img', { src: b.logo_url, alt: (b.company_name || b.full_name || 'Logo') })); }
+      if (b.logo_url) {
+        mark.classList.add('lc-logo-mark');
+        document.body.classList.add('lc-branded');
+        const logo = el('img', { src: b.logo_url, alt: (b.company_name || b.full_name || 'Logo') });
+        mark.append(logo);
+        trimmedImage(b.logo_url).then(u => { if (u) logo.src = u; });
+      }
       else { mark.classList.remove('lc-logo-mark'); mark.textContent = initials(b.company_name || b.full_name); }
     }
     if (company) company.textContent = (b.company_name || b.full_name || '').toUpperCase();

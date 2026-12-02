@@ -66,3 +66,8 @@ html.lc-locked body{visibility:hidden}
 .lc-eho-logo{width:34px;height:34px;flex:none;color:var(--ink)}
 .lc-software{font-size:11px}
 @media print{.lc-required-notice{font-size:12pt;border-width:1.5pt;margin:0 0 8pt;break-inside:avoid}.lc-compliance{font-size:8pt;margin-top:10pt;padding-top:8pt;break-inside:avoid}.lc-software{font-size:7pt}.lc-eho-logo{width:22pt;height:22pt}.lc-compliance a{text-decoration:none}}
+/* LO logo: large enough to read as the LO's brand (was 52px tall) */
+.mark.lc-logo-mark img{max-height:96px;max-width:320px;width:auto;height:auto;object-fit:contain}
+.lc-branded header .product-name{font-size:18px}
+@media (max-width:760px){.mark.lc-logo-mark img{max-height:64px;max-width:200px}}
+@media print{.mark.lc-logo-mark img{max-height:64px;max-width:240px}}
