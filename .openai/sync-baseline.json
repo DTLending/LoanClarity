@@ -45,17 +45,17 @@
     "backups/2026-12-01_before-headshot-colors/dist/auth/site.css": "2c8d357af1c9d877b41cb59f10c42f6ef72a149c147f478bf4ce361136b69547",
     "dist/_headers": "e6dad58bf5d5ee773f0a6417608c2de9e4427bad591135aa3fce8b93cb0e2db3",
     "dist/_redirects": "357ef620f2bde1619e34eb61a7dca6b5c78e099f6ae875dbfdd892f36832072c",
-    "dist/account.html": "7c075c69cd89bfa8c4d0efcec92cdb589fb982c65727802e25f0b1115ccf7d15",
+    "dist/account.html": "26cdbc7a72c69ac487751922c0797f9f55d0e2d9b228d3990aa7392634c1f6eb",
     "dist/app.html": "8ccf6518d14c204348f03df63aab436db14e0ef5d051145c009fa2dcdc18f378",
     "dist/app.js": "29decb83765b5b6167118915028d67d9fe28dc44c902062bbec298950921021b",
     "dist/apr-ui.js": "e1cd430188131617353f11a03ea16102bad179002bc7e82b5d0afa45eb632a5d",
     "dist/apr.css": "251170fdca40c630eacf756bd3eab30e63ba1d21ba8b03c5f23169ed982bfbd3",
     "dist/apr.js": "673401ba6f7d148bcb1a1ae7512288029f207c6eb100c35809055e0a869f8d20",
-    "dist/auth/account.js": "7c1d22f912b79dee5e405b7040b4b37273f4d32e77df899816767899f667d753",
+    "dist/auth/account.js": "cce8609da49512d7ab41974e1f3f235e57bdbe03645993c1b5bb83d11fc46e56",
     "dist/auth/auth.js": "b242657eea25fa4191a8074cc85eebe1b02e9a0098db47f29f1d05702ecd6a1c",
-    "dist/auth/cloud.js": "12a398bc392e2737bef587481c3588d7cb458e5f74195f33e715cd3116e33842",
+    "dist/auth/cloud.js": "236367a95dc1ebca1b084a512815f641ba52130575b98782241b26f3884f7748",
     "dist/auth/config.js": "38a3d3fe76da15edf792b4578cfc4d43e1f6787467e05def10650de235dbafbe",
-    "dist/auth/gate.css": "e3110e9eee07a0e0e46744601caa20fd13bc490fa38d6c7ac4dd27b87eacbf09",
+    "dist/auth/gate.css": "d4f9abf1d53cbc0cf8ff6a3fa1c731e5194b2dc2792fed7a57ac7a90df96bf2d",
     "dist/auth/gate.js": "d3866dfb2483cb1e4c3e63ee7452e17fb80c77cbd412f9f92c071370ef0ae701",
     "dist/auth/landing.js": "19f2c3857b2f1054988fee5ea30390718663e45c721c26de4db163d575228a58",
     "dist/auth/login.js": "046a7315e527eb3e871e72426444c56263a9ac7e9326470040626edc85007110",
@@ -113,6 +113,10 @@
     "supabase/email-templates/confirm-signup.html": "2be1dbf6955ff5d4bb8b08c03c12d8fca8bb04440a8cc0c3c2fee9529c59cbe3",
     "supabase/email-templates/invite.html": "a130399cff9b63eddf86a28677dfe43f29e5aa81557532e5fbf513d44414c595",
     "supabase/email-templates/magic-link.html": "86d506e968262d7910406a5a9db2faed073182134f58a35256654305bac569e9",
-    "supabase/email-templates/reset-password.html": "1df98737aee74bb18e60f149cf70e5e18888c0cc34464a5e6c769f6094c207d1"
+    "supabase/email-templates/reset-password.html": "1df98737aee74bb18e60f149cf70e5e18888c0cc34464a5e6c769f6094c207d1",
+    "test-account-phone.cjs": "69bbe4be2a33bfbcc74aef875f301378b95e18d6f17dfe4828f5653c24f8ff65",
+    "backups/2026-12-02_before-bigger-logo/dist/auth/account.js": "7c1d22f912b79dee5e405b7040b4b37273f4d32e77df899816767899f667d753",
+    "backups/2026-12-02_before-bigger-logo/dist/auth/cloud.js": "12a398bc392e2737bef587481c3588d7cb458e5f74195f33e715cd3116e33842",
+    "backups/2026-12-02_before-bigger-logo/dist/auth/gate.css": "e3110e9eee07a0e0e46744601caa20fd13bc490fa38d6c7ac4dd27b87eacbf09"
   }
 }

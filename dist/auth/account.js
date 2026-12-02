@@ -16,6 +16,31 @@
   const setupMode = new URLSearchParams(location.search).has('setup');
   const REQUIRED = { full_name: 'your full name', company_name: 'your company / brand name', nmls_id: 'your NMLS ID', company_nmls: 'your company NMLS ID', phone: 'a phone number', contact_email: 'an email for borrowers' };
 
+  function formatPhone(value) {
+    const match = value.trim().match(/^(?:\+?1[\s.-]*)?\(?([0-9]{3})\)?[\s.-]*([0-9]{3})[\s.-]*([0-9]{4})(\s*(?:ext\.?|x|#)\s*[0-9]+)?$/i);
+    return match ? match[1] + '-' + match[2] + '-' + match[3] + (match[4] || '') : value;
+  }
+  function formatPhoneField() {
+    const input = form.phone;
+    const previous = input.value;
+    const formatted = formatPhone(previous);
+    if (formatted === previous) return;
+    const start = input.selectionStart, end = input.selectionEnd;
+    input.value = formatted;
+    // Keep the caret beside the same digit when editing an existing number.
+    const position = offset => {
+      if (offset === previous.length) return formatted.length;
+      let digits = (previous.slice(0, offset).match(/[0-9]/g) || []).length;
+      if (/^\+?1/.test(previous) && (previous.match(/[0-9]/g) || []).length > 10) digits = Math.max(0, digits - 1);
+      let i = 0;
+      while (i < formatted.length && digits > 0) if (/[0-9]/.test(formatted[i++])) digits--;
+      return i;
+    };
+    if (start !== null && end !== null) input.setSelectionRange(position(start), position(end));
+  }
+  form.phone.addEventListener('input', formatPhoneField);
+  form.phone.addEventListener('blur', formatPhoneField);
+
   function showHeadshot(path) {
     hsPreview.replaceChildren();
     hsRemove.hidden = !path;
@@ -53,6 +78,7 @@
     const { data: p, error } = await client.from('profiles').select('*').eq('id', user.id).maybeSingle();
     if (error) return setStatus(pStatus, 'Couldn’t load your profile. Refresh to try again.', 'error');
     if (p) { FIELDS.forEach(f => { form[f].value = p[f] || ''; }); logoPath = p.logo_path || null; headshotPath = p.headshot_path || null; }
+    formatPhoneField();
     if (!form.contact_email.value) form.contact_email.value = user.email || '';
     if (setupMode || (p && !p.setup_completed_at)) {
       document.getElementById('setupWelcome').hidden = false;
@@ -67,6 +93,7 @@
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
+    formatPhoneField();
     const row = {};
     FIELDS.forEach(f => { row[f] = form[f].value.trim(); });
     const missing = Object.keys(REQUIRED).filter(f => !row[f]);
