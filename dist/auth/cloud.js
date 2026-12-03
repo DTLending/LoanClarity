@@ -411,7 +411,7 @@
     dialog = el('dialog', { id: 'lcLibrary', class: 'lc-dialog', 'aria-labelledby': 'lcLibTitle' });
     document.body.append(dialog);
     dialog.addEventListener('click', e => { if (e.target === dialog && comparisonStarted) dialog.close(); });
-    dialog.addEventListener('cancel', e => { if (!comparisonStarted) e.preventDefault(); });
+    // Esc always closes it; with nothing open yet, the sample comparison stays on screen behind it.
   }
 
   function showShareResult(link) {
@@ -506,6 +506,7 @@
       const resume = d && !d.currentId && d.state && !d.state.sample
         ? el('button', { type: 'button', text: 'Continue unsaved comparison' + (d.state.client ? ' for ' + d.state.client : ''), onclick: () => { if (restoreDraft()) dialog.close(); } }) : '';
       dialog.replaceChildren(
+        el('button', { type: 'button', class: 'lc-dialog-x', 'aria-label': 'Close', title: 'Close', text: '×', onclick: () => dialog.close() }),
         el('h2', { id: 'lcLibTitle', text: first ? 'Welcome back, ' + first : 'My comparisons' }),
         el('p', { text: 'Start a new comparison or open one you’re working on. Everything saves to your account automatically, so you can pick up on any computer.' }),
         el('div', { class: 'lc-home-actions' }, newBtn, resume),
@@ -514,7 +515,7 @@
         el('div', { class: 'lc-dialog-actions' },
           el('div', { class: 'lc-file-actions' }, 'Have a backup file?',
             el('button', { type: 'button', text: 'Open file', onclick: () => { $('load').click(); } })),
-          comparisonStarted ? el('button', { type: 'button', text: 'Back to current comparison', onclick: () => dialog.close() }) : ''));
+          el('button', { type: 'button', text: comparisonStarted ? 'Back to current comparison' : 'Close', onclick: () => dialog.close() })));
       return;
     }
     dialog.replaceChildren(
