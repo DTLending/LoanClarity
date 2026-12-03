@@ -77,3 +77,17 @@
 @media screen and (max-width:600px){
  body.lc-client #cards{grid-template-columns:1fr!important}
 }
+
+/* "Fill this option from another one" bar at the top of each scenario */
+@media screen{
+ .lc-copy-from{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;margin:0 0 18px;padding:14px 16px;background:#f6f8fa;border:1px solid var(--line);border-radius:12px}
+ .lc-copy-label{display:flex;flex-direction:column;gap:6px;flex:0 1 340px;min-width:200px;font-weight:600;font-size:14px;color:var(--ink);margin:0}
+ .lc-copy-label select{width:100%}
+ .lc-copy-go{min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;cursor:pointer}
+ .lc-copy-go:not(:disabled):hover{background:#eef3f7}
+ .lc-copy-go:disabled{opacity:.5;cursor:default}
+ .lc-copy-hint{flex-basis:100%;margin:0;font-size:13px;color:var(--muted)}
+ .lc-copy-done{flex-basis:100%;display:flex;align-items:center;gap:12px;padding:8px 12px;background:#e0efea;color:#215849;border-radius:8px;font-size:14px;font-weight:600}
+ .lc-copy-undo{border:0;background:none;color:#215849;text-decoration:underline;font-weight:700;cursor:pointer;padding:2px 4px}
+}
+@media print{.lc-copy-from{display:none!important}}
