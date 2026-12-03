@@ -142,6 +142,108 @@
     document.body.classList.add('lc-has-callbar');
   }
 
+  // ---------- Borrower responses (borrower links only) ----------
+  // "I like this one" and "I'd like to see changes" on each option; sent to the loan officer by email.
+  const shareToken = () => { const t = decodeURIComponent(location.hash.slice(1)); return /^[0-9a-f]{48}$/.test(t) ? t : ''; };
+  const likedKey = () => 'lc-liked:' + shareToken();
+  async function sendResponse(body) {
+    const cfg = window.LC_CONFIG || {};
+    const r = await fetch(cfg.SUPABASE_URL + '/functions/v1/borrower-request', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.SUPABASE_PUBLISHABLE_KEY },
+      body: JSON.stringify(Object.assign({ token: shareToken() }, body))
+    });
+    let data = {}; try { data = await r.json(); } catch {}
+    if (!r.ok || !data.ok) throw new Error(data.error || 'failed');
+    return data;
+  }
+  function loFirst() { const b = (window.LC && window.LC.branding) || {}; return (b.full_name || '').split(/\s+/)[0] || 'your loan officer'; }
+  function respondButtons() {
+    document.querySelectorAll('#cards .lc-respond').forEach(n => n.remove());
+    if (!document.body.classList.contains('lc-shared') || !shareToken()) return;
+    if (typeof state === 'undefined' || !state || !Array.isArray(state.scenarios)) return;
+    const cards = [...document.querySelectorAll('#cards .card')];
+    if (cards.length !== state.scenarios.length) return;
+    let liked = ''; try { liked = localStorage.getItem(likedKey()) || ''; } catch {}
+    cards.forEach((card, i) => {
+      const name = state.scenarios[i].name || 'Option ' + (i + 1);
+      const wrap = document.createElement('div'); wrap.className = 'lc-respond';
+      const like = document.createElement('button'); like.type = 'button'; like.className = 'lc-like';
+      const isLiked = liked === name;
+      like.textContent = isLiked ? '✓ You like this one' : '♡ I like this one';
+      like.setAttribute('aria-pressed', String(isLiked));
+      like.onclick = async () => {
+        if (like.getAttribute('aria-pressed') === 'true') return;
+        like.disabled = true; like.textContent = 'Sending…';
+        try {
+          await sendResponse({ kind: 'like', scenario: name });
+          try { localStorage.setItem(likedKey(), name); } catch {}
+          respondButtons();
+          toast('Thanks! ' + loFirst() + ' has been told you like “' + name + '.”');
+        } catch (e) {
+          like.disabled = false; like.textContent = '♡ I like this one';
+          toast(e.message === 'limited' ? 'Too many requests. Please try again in a little while.' : 'That didn’t send. Please try again.');
+        }
+      };
+      const change = document.createElement('button'); change.type = 'button'; change.className = 'lc-change';
+      change.textContent = 'I’d like to see changes';
+      change.onclick = () => openChangeDialog(i, name);
+      wrap.append(like, change);
+      card.append(wrap);
+    });
+  }
+  function toast(msg) {
+    let t = byId('lcBorrowerToast');
+    if (!t) { t = document.createElement('div'); t.id = 'lcBorrowerToast'; t.className = 'lc-btoast'; t.setAttribute('role', 'status'); document.body.append(t); }
+    t.textContent = msg; t.classList.add('lc-show');
+    clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('lc-show'), 5000);
+  }
+  function openChangeDialog(i, name) {
+    const sc = state.scenarios[i] || {};
+    let d = byId('lcChangeDialog');
+    if (d) d.remove();
+    d = document.createElement('dialog'); d.id = 'lcChangeDialog'; d.className = 'lc-change-dialog';
+    d.setAttribute('aria-labelledby', 'lcChangeTitle');
+    const refi = sc.transaction === 'refinance';
+    d.innerHTML = `
+      <form method="dialog" class="lc-change-form" novalidate>
+        <button type="button" class="lc-dialog-x" aria-label="Close" data-close>×</button>
+        <h2 id="lcChangeTitle">What would you like to see?</h2>
+        <p class="lc-change-sub">Starting from <strong></strong>. Change anything below, or just tell ${'{LO}'} in the note.</p>
+        <div class="lc-change-grid">
+          ${refi ? '' : `<label>Purchase price<span class="lc-in lc-in-pre">$<input name="price" inputmode="decimal" autocomplete="off"></span></label>`}
+          ${refi ? '' : `<label>Down payment<span class="lc-in-row"><span class="lc-in"><input name="down" inputmode="decimal" autocomplete="off"></span><select name="downType" aria-label="Down payment as percent or dollars"><option value="%">%</option><option value="$">$</option></select></span></label>`}
+          <label>Interest rate<span class="lc-in lc-in-post"><input name="rate" inputmode="decimal" autocomplete="off">%</span></label>
+        </div>
+        <label class="lc-change-notes">Anything else?<textarea name="notes" rows="4" maxlength="1000" placeholder="For example: Can you show me a 15-year option? What if the seller pays some closing costs?"></textarea></label>
+        <p class="lc-change-err" role="alert" hidden></p>
+        <div class="lc-change-actions"><button type="button" class="lc-change-cancel" data-close>Cancel</button><button type="submit" class="lc-change-send">Send to ${'{LO}'}</button></div>
+        <p class="lc-change-fine">Your loan officer will review your request and update your comparison. Rates and payments are estimates until you get an official Loan Estimate.</p>
+      </form>`;
+    d.innerHTML = d.innerHTML.split('{LO}').join(loFirst().replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])));
+    d.querySelector('.lc-change-sub strong').textContent = name;
+    const f = d.querySelector('form');
+    if (f.price) f.price.placeholder = sc.price ? Math.round(sc.price).toLocaleString('en-US') : '';
+    if (f.down) f.down.placeholder = sc.down != null ? String(sc.down) : '';
+    f.rate.placeholder = sc.rate != null ? String(sc.rate) : '';
+    if (f.downType) f.downType.onchange = () => { f.down.placeholder = f.downType.value === '$' ? (sc.price && sc.down != null ? Math.round(sc.price * sc.down / 100).toLocaleString('en-US') : '') : String(sc.down ?? ''); };
+    d.querySelectorAll('[data-close]').forEach(b => b.onclick = () => d.close());
+    d.addEventListener('close', () => d.remove());
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const err = d.querySelector('.lc-change-err'); err.hidden = true;
+      const body = { kind: 'change', scenario: name, price: f.price ? f.price.value : '', down: f.down ? f.down.value : '', downType: f.downType ? f.downType.value : '%', rate: f.rate.value, notes: f.notes.value };
+      const numOk = (v, max) => !String(v).trim() || (Number.isFinite(+String(v).replace(/[$,%\s]/g, '')) && +String(v).replace(/[$,%\s]/g, '') >= 0 && +String(v).replace(/[$,%\s]/g, '') <= max);
+      if (!numOk(body.price, 99999999) || !numOk(body.rate, 24.999) || !numOk(body.down, body.downType === '%' ? 100 : 99999999)) { err.textContent = 'Please check the numbers you entered.'; err.hidden = false; return; }
+      if (![body.price, body.down, body.rate, body.notes].some(v => String(v).trim())) { err.textContent = 'Enter a change or a note so ' + loFirst() + ' knows what you’d like to see.'; err.hidden = false; return; }
+      const send = d.querySelector('.lc-change-send'); send.disabled = true; send.textContent = 'Sending…';
+      try { await sendResponse(body); d.close(); toast('Sent! ' + loFirst() + ' will update your comparison and follow up.'); }
+      catch (x) { send.disabled = false; send.textContent = 'Send to ' + loFirst(); err.textContent = x.message === 'limited' ? 'Too many requests. Please try again in a little while.' : 'That didn’t send. Please try again.'; err.hidden = false; }
+    };
+    document.body.append(d);
+    d.showModal();
+    const first = f.querySelector('input'); if (first) first.focus();
+  }
+
   function enhance() {
     syncMode();
     try { badges(); } catch {}
@@ -149,6 +251,7 @@
     try { swipeHint(); } catch {}
     try { prepared(); } catch {}
     try { notes(); } catch {}
+    try { respondButtons(); } catch {}
   }
 
   // Re-run after every recalculation of the comparison.
@@ -160,7 +263,7 @@
   const editor = byId('editor');
   if (editor) new MutationObserver(enhance).observe(editor, { attributes: true, attributeFilter: ['hidden'] });
   ['client', 'date', 'notes'].forEach(id => { const f = byId(id); if (f) f.addEventListener('input', () => { prepared(); notes(); }); });
-  document.addEventListener('lc:branding', () => { notes(); callBar(); });
+  document.addEventListener('lc:branding', () => { notes(); callBar(); respondButtons(); });
   // Borrower links add .lc-shared after this file loads.
   new MutationObserver(() => { const want = isClient(); if (document.body.classList.contains('lc-client') !== want) document.body.classList.toggle('lc-client', want); })
     .observe(document.body, { attributes: true, attributeFilter: ['class'] });
