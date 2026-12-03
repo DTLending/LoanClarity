@@ -55,6 +55,7 @@
     if (!b || !(b.full_name || b.company_name)) return;
     const card = el('section', { id: 'lcAdvisorCard', class: 'lc-advisor-card', 'aria-label': 'Your loan officer' });
     if (b.headshot_url) card.append(el('img', { class: 'lc-advisor-photo', src: b.headshot_url, alt: b.full_name || 'Loan officer' }));
+    else if (b.full_name) card.append(el('div', { class: 'lc-advisor-photo lc-advisor-initials', 'aria-hidden': 'true', text: initials(b.full_name).slice(0, 2) }));
     const info = el('div', { class: 'lc-advisor-info' });
     info.append(el('div', { class: 'lc-advisor-eyebrow', text: 'Your loan officer' }));
     if (b.full_name) info.append(el('strong', { class: 'lc-advisor-name', text: b.full_name + (b.title ? ', ' + b.title : '') }));
@@ -68,7 +69,16 @@
     if (b.website) links.push(el('a', { href: b.website, target: '_blank', rel: 'noopener', text: b.website.replace(/^https?:\/\//i, '').replace(/\/$/, '') }));
     if (links.length) { const line = el('div', { class: 'lc-advisor-line' }); links.forEach((x, i) => { if (i) line.append(' · '); line.append(x); }); info.append(line); }
     if (b.tagline) info.append(el('div', { class: 'lc-advisor-tagline', text: b.tagline }));
+    // One-tap contact buttons (screen only; the printed copy keeps the text line above).
+    const acts = el('div', { class: 'lc-advisor-actions' });
+    const tel = b.phone ? b.phone.replace(/[^0-9+]/g, '') : '';
+    if (tel) acts.append(el('a', { class: 'lc-act lc-act-primary', href: 'tel:' + tel, text: 'Call' }), el('a', { class: 'lc-act', href: 'sms:' + tel, text: 'Text' }));
+    if (b.contact_email) acts.append(el('a', { class: 'lc-act', href: 'mailto:' + b.contact_email, text: 'Email' }));
+    if (b.website) acts.append(el('a', { class: 'lc-act', href: b.website, target: '_blank', rel: 'noopener', text: 'Website' }));
+    if (acts.children.length) info.append(acts);
     card.append(info);
+    window.LC.branding = b;
+    document.dispatchEvent(new CustomEvent('lc:branding', { detail: b }));
     const intro = document.querySelector('main .intro');
     if (intro) intro.after(card); else { const m = document.querySelector('main'); if (m) m.prepend(card); }
     const eyebrow = intro && intro.querySelector('.eyebrow');

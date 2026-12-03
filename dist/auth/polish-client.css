@@ -1,0 +1,104 @@
+/* Borrower-facing polish (client view + borrower share links). Loaded after the tool's own styles. */
+
+/* Required Reg Z notice: still first on the page and 12pt+, but calm instead of alarming. */
+.lc-required-notice{font-size:16px;font-weight:600;color:var(--ink);background:#f3f6f8;border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:10px;padding:12px 16px;margin:0 0 20px}
+
+/* The tool's notice bar ("Opened: …") sat under the fixed left menu; line it up with the page instead. */
+@media screen and (min-width:651px){body:not(.lc-shared)>.output-notice{padding-left:220px}}
+@media screen and (max-width:650px){body:not(.lc-shared)>.output-notice{padding-left:130px}}
+
+@media screen{
+ /* Hero: prepared-for line under the headline */
+ .lc-prepared{margin:10px 0 0;font-size:16px;color:var(--muted)}
+ .lc-prepared strong{color:var(--navy);font-weight:600}
+ body.lc-client .meta{display:none}
+ body:not(.lc-client) .lc-prepared{display:none}
+ body.lc-client .intro{margin-bottom:22px}
+ body.lc-client .intro h1{letter-spacing:-.5px}
+
+ /* Brand first: the loan officer's logo and company lead; LoanClarity stays in the footer credit. */
+ body.lc-client header .product-name{display:none}
+
+ /* Loan officer card: bigger photo + one-tap contact buttons */
+ body.lc-client .lc-advisor-card{padding:20px 24px;gap:22px;border-radius:14px;box-shadow:0 6px 24px rgba(18,44,68,.07)}
+ body.lc-client .lc-advisor-photo{width:96px;height:96px}
+ .lc-advisor-initials{display:flex;align-items:center;justify-content:center;background:var(--navy);color:#fff;font:600 30px/1 Georgia,serif;letter-spacing:1px}
+ .lc-advisor-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+ .lc-act{display:inline-flex;align-items:center;justify-content:center;min-width:76px;min-height:40px;padding:8px 16px;border:1px solid var(--navy);border-radius:999px;color:var(--navy);background:#fff;font-weight:600;font-size:14px;text-decoration:none}
+ .lc-act:hover{background:#eef3f7}
+ .lc-act-primary{background:var(--navy);color:#fff}
+ .lc-act-primary:hover{background:var(--navy);filter:brightness(1.15)}
+ .lc-act:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+ body.lc-client .lc-advisor-card .lc-advisor-line:has(a){display:none}
+
+ /* Option cards */
+ body.lc-client #cards{gap:18px}
+ body.lc-client #cards .card{border-radius:14px;box-shadow:0 6px 24px rgba(18,44,68,.08)}
+ #cards .card.lc-has-badge{border-color:#e3cf9b}
+ .lc-badges{display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:6px;margin:0 0 10px}
+ .lc-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#fbf3df;border:1px solid #e6cf93;color:#6b4f10;font-size:12px;font-weight:700;line-height:1.3;cursor:help}
+ .lc-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}
+ .lc-cost-key{margin:4px 0 0;font-size:13px;color:var(--muted)}
+ body:not(.lc-client) .lc-cost-key{display:none}
+
+ /* Tables: drop rows that are $0 for every option */
+ body.lc-client tr.lc-zero{display:none}
+ body.lc-client #comparison table{border-radius:12px;overflow:hidden;box-shadow:0 4px 18px rgba(18,44,68,.06)}
+
+ /* Advisor notes: a note from the LO instead of a form box */
+ .lc-note-card{display:none}
+ body.lc-client .notes label{display:none}
+ body.lc-client .notes.lc-notes-empty{display:none}
+ body.lc-client .lc-note-card{display:block;background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:18px 22px;box-shadow:0 6px 24px rgba(18,44,68,.06)}
+ .lc-note-who{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold)}
+ .lc-note-avatar{width:36px;height:36px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:var(--navy);color:#fff;font:600 14px/1 Georgia,serif;letter-spacing:0;text-transform:none;flex:none}
+ .lc-note-avatar img{width:100%;height:100%;object-fit:cover}
+ .lc-note-text{margin:0;font:18px/1.55 Georgia,serif;color:var(--ink);white-space:pre-wrap}
+
+ /* Phone: pinned call bar on borrower links */
+ .lc-callbar{display:none}
+}
+@media screen and (max-width:700px){
+ body.lc-shared .lc-callbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:200;align-items:center;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--navy);color:#fff;box-shadow:0 -4px 16px rgba(0,0,0,.18);font-weight:600;font-size:15px}
+ body.lc-shared .lc-callbar span{flex:1;min-width:0}
+ .lc-callbar-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;min-width:64px;padding:0 14px;border-radius:999px;border:1px solid #ffffff80;color:#fff;text-decoration:none}
+ .lc-callbar-primary{background:#fff;color:var(--navy);border-color:#fff}
+ body.lc-has-callbar{padding-bottom:76px}
+ body.lc-client .lc-advisor-card{align-items:flex-start}
+ body.lc-client .lc-advisor-photo{width:72px;height:72px}
+}
+
+/* Printed / PDF copy: no buttons, keep the contact text; hide $0 rows; show notes as text. */
+@media print{
+ .lc-advisor-actions,.lc-callbar,.lc-badge::before{display:none!important}
+ tr.lc-zero{display:none}
+ .lc-badges{margin:0 0 4pt}.lc-badge{font-size:7pt;padding:1pt 5pt;border:0.5pt solid #b99a4f;background:none}
+ .lc-prepared{font-size:10pt;margin:2pt 0 0}
+ body.lc-client .meta{display:none}
+ .lc-note-card{display:block;border:0.5pt solid #ccc;padding:6pt 8pt;break-inside:avoid}
+ .lc-note-text{font-size:10pt}
+ .notes.lc-notes-empty,.notes label{display:none}
+ .lc-required-notice{background:none}
+}
+
+/* Borrower links have no side menu: center the page instead of leaving a 200px gutter. */
+@media screen{
+ body.lc-shared>main{margin-left:auto!important;margin-right:auto!important;width:min(1180px,calc(100% - 48px))!important;max-width:none}
+ .lc-badges.lc-badges-empty{visibility:hidden}
+}
+@media screen and (max-width:650px){
+ body.lc-shared>main{width:calc(100% - 28px)!important;padding:4px 0 0}
+ /* Compact, non-sticky header on phones: the call bar and LO card carry the contact info. */
+ body.lc-shared>header{position:static;padding:10px 14px}
+ body.lc-shared .lc-borrower-bar .lc-contact,body.lc-shared .lc-borrower-bar .lc-headshot{display:none}
+ body.lc-shared .lc-borrower-bar button{padding:8px 12px;font-size:14px}
+ /* Tables: narrower label column so more of each option fits; swipe for the rest. */
+ body.lc-client #comparison table,body.lc-client #feeTables table{width:calc(150px + var(--scenario-count,3) * 128px);min-width:0;max-width:none}
+ body.lc-client #comparison th:first-child,body.lc-client #comparison td:first-child,body.lc-client #feeTables th:first-child,body.lc-client #feeTables td:first-child{width:150px;position:sticky;left:0;background:#fff;z-index:1}
+ body.lc-client #comparison tr.emphasis td:first-child{background:#eef3f6}
+ body.lc-client #comparison thead th:first-child{background:var(--navy)}
+ body.lc-client #comparison th,body.lc-client #comparison td{font-size:14px;padding:10px 10px}
+ body.lc-client .lc-swipe-hint{display:block}
+}
+.lc-swipe-hint{display:none;margin:0 0 8px;font-size:13px;color:var(--muted)}
+.lc-swipe-hint[hidden]{display:none!important}
