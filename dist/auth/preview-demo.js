@@ -54,7 +54,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     var b = document.createElement('div');
     b.textContent = 'DEMO PREVIEW (' + (mode === 'new' ? 'brand-new user' : mode === 'borrower' ? 'what your borrower sees' : 'returning user') + '). Nothing here is saved to a real account.';
-    b.style.cssText = 'position:fixed;' + (mode === 'borrower' ? 'top:0;' : 'bottom:0;') + 'left:0;right:0;z-index:99999;background:#b00020;color:#fff;text-align:center;font:600 13px system-ui;padding:6px';
-    document.body.appendChild(b);
+    b.style.cssText = 'position:relative;left:0;right:0;z-index:99999;background:#b00020;color:#fff;text-align:center;font:600 13px system-ui;padding:6px';
+    document.body.prepend(b);
   });
 })();
