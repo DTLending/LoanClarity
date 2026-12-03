@@ -1,0 +1,79 @@
+/* Loan officer workspace polish: grouped, lighter left menu + phone layout. Loaded after workflow.css. */
+@media screen{
+ body>.floating-navigation.lc-nav{width:204px;left:12px;padding:14px 12px;gap:16px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(18,44,68,.08)}
+ body>main{margin-left:236px;width:calc(100% - 252px)}
+ body:not(.lc-shared)>.output-notice{padding-left:236px}
+
+ .lc-nav-group{display:flex;flex-direction:column;gap:6px}
+ .lc-nav-label{font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);padding:0 2px 2px}
+ .lc-nav .scenario-reorder-hint{font-size:11px;color:var(--muted);padding:0 2px;margin:0}
+
+ /* Reset the heavy black buttons to a calm base, then layer roles on top. */
+ body>.floating-navigation.lc-nav button{background:#fff;color:var(--navy);border:1px solid var(--line);box-shadow:none;min-height:40px;padding:9px 12px;border-radius:10px;font-weight:600;font-size:14px;line-height:1.3}
+ body>.floating-navigation.lc-nav button:not(:disabled):hover{background:#f2f5f8;border-color:#c5d0d8;box-shadow:none}
+ body>.floating-navigation.lc-nav button.lc-nav-primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+ body>.floating-navigation.lc-nav button.lc-nav-primary:hover{background:var(--navy);filter:brightness(1.15)}
+ body>.floating-navigation.lc-nav button.lc-nav-quiet{border-color:transparent;background:transparent;color:var(--ink);font-weight:500;padding-left:4px}
+ body>.floating-navigation.lc-nav button.lc-nav-quiet:hover{background:#f2f5f8}
+
+ /* Scenario list: the active scenario is filled, the rest are light rows. */
+ body>.floating-navigation.lc-nav .floating-scenarios{display:flex;flex-direction:column;gap:6px}
+ body>.floating-navigation.lc-nav .scenario-shortcut{background:#f6f8fa;border-color:transparent;font-weight:600}
+ body>.floating-navigation.lc-nav .scenario-shortcut[aria-pressed="true"],
+ body>.floating-navigation.lc-nav .scenario-shortcut[aria-current="page"]{background:#fbf3df;color:#4d3a0d;border-color:#e3cf9b}
+ body>.floating-navigation.lc-nav .scenario-grip{font-size:16px;color:#9aa7b1}
+ body>.floating-navigation.lc-nav button.lc-nav-add{background:transparent;border:1px dashed #b9c5cd;color:var(--navy)}
+
+ /* Present: client view toggle + the one gold call to action */
+ body>.floating-navigation.lc-nav .floating-view{margin-top:0}
+ body>.floating-navigation.lc-nav button.floating-view[aria-pressed="true"]{background:#eef3f7;color:var(--navy);border-color:var(--navy)}
+ body>.floating-navigation.lc-nav button.lc-nav-cta{background:var(--gold);color:#fff;border-color:var(--gold);min-height:46px;font-size:15px}
+ body>.floating-navigation.lc-nav button.lc-nav-cta:not(:disabled):hover{background:var(--gold);filter:brightness(1.08);border-color:var(--gold)}
+
+ /* Footer: save status + small text links */
+ .lc-nav-foot{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+ .lc-nav-foot .lc-save-state{font-size:12px;color:var(--muted);text-align:left;margin:0;white-space:normal}
+ .lc-nav-links{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+ body>.floating-navigation.lc-nav button.lc-nav-link{background:none;border:0;min-height:30px;padding:4px 2px;font-weight:500;font-size:13px;color:var(--navy);text-decoration:underline;text-underline-offset:3px;width:auto}
+ body>.floating-navigation.lc-nav button.lc-nav-link:hover{background:none;color:var(--gold)}
+
+ .lc-mobilebar,.lc-nav-shade{display:none}
+}
+
+/* Phones: the menu becomes a slide-up sheet opened from a bottom bar; the page uses the full width. */
+@media screen and (max-width:650px){
+ body:not(.lc-shared)>main{margin-left:0!important;width:auto!important;padding:4px 12px 90px!important}
+ body:not(.lc-shared)>.output-notice{padding-left:14px}
+ body>.floating-navigation.lc-nav{left:0!important;right:0;top:auto!important;bottom:0;width:auto!important;max-height:78dvh;border-radius:18px 18px 0 0;padding:18px 16px calc(84px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .2s ease;z-index:300;overflow-y:auto}
+ body.lc-menu-open>.floating-navigation.lc-nav{transform:none}
+ body>.floating-navigation.lc-nav button{width:100%;min-height:46px;font-size:15px}
+ body>.floating-navigation.lc-nav button.lc-nav-link{width:auto;min-height:40px}
+ .lc-nav-links{flex-direction:row;flex-wrap:wrap;gap:4px 14px}
+ body:not(.lc-shared) .lc-mobilebar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:310;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(18,44,68,.1)}
+ .lc-mb-btn{flex:1;min-height:46px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--navy);font-weight:700;font-size:15px}
+ .lc-mb-cta{background:var(--gold);border-color:var(--gold);color:#fff}
+ body.lc-menu-open .lc-nav-shade{display:block;position:fixed;inset:0;z-index:290;background:rgba(18,44,68,.45)}
+ body:not(.lc-shared)>header{padding:10px 14px}
+ body:not(.lc-shared) header #lcSubline{display:none}
+ body:not(.lc-shared) header .product-name{font-size:18px}
+ @media (prefers-reduced-motion:reduce){body>.floating-navigation.lc-nav{transition:none}}
+}
+@media print{.lc-mobilebar,.lc-nav-shade{display:none!important}}
+
+/* Status messages ("Opened: …", "Saved") float as a toast under the header instead of a bar the
+   sticky header and left menu could cover. They fade out after a few seconds. */
+@media screen{
+ body:not(.lc-shared)>.output-notice{position:fixed;top:calc(var(--app-header-height,100px) + 10px);left:236px;right:24px;z-index:150;margin:0;padding:10px 16px!important;border:1px solid #d9c28d;border-radius:10px;box-shadow:0 6px 20px rgba(18,44,68,.12);font-weight:600;transition:opacity .25s ease,transform .25s ease}
+ body:not(.lc-shared)>.output-notice.lc-toast-hide{opacity:0;transform:translateY(-6px);pointer-events:none}
+}
+@media screen and (max-width:650px){
+ body:not(.lc-shared)>.output-notice{top:10px;left:12px;right:12px}
+ /* Compact LO header on phones (not sticky; the bottom bar holds the actions). */
+ body:not(.lc-shared)>header{position:static;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 12px}
+ body:not(.lc-shared) header .mark{transform:scale(.8);transform-origin:left center}
+ body:not(.lc-shared) .lc-account{border-left:0;padding-left:0;margin-left:0;width:100%;justify-content:space-between}
+ body:not(.lc-shared) .lc-account button{padding:6px 12px;min-height:36px}
+}
+@media screen and (max-width:600px){
+ body.lc-client #cards{grid-template-columns:1fr!important}
+}

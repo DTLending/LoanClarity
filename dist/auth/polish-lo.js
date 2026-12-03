@@ -98,6 +98,58 @@
     mo2.observe(document.body, { childList: true });
   }
 
+  // ---------- "Copy from another option" at the top of each scenario ----------
+  // Fills the scenario you're editing with every input and fee from another option (keeps its name).
+  // Lives at the top of the scenario, away from Add Scenario in the left menu, with an Undo.
+  let lastCopy = null; // { index, before, from }
+  function copyBar() {
+    const form = byId('form');
+    if (!form || typeof state === 'undefined' || !state || !Array.isArray(state.scenarios)) return;
+    form.querySelector('.lc-copy-from')?.remove();
+    if (state.scenarios.length < 2) return;
+    const current = state.scenarios[active];
+    const bar = el('div', 'lc-copy-from');
+    const label = el('label', 'lc-copy-label');
+    label.append(el('span', 'lc-copy-title', 'Fill this option from another one'));
+    const sel = el('select'); sel.setAttribute('aria-label', 'Option to copy from');
+    sel.append(new Option('Choose an option…', ''));
+    state.scenarios.forEach((x, i) => { if (i !== active) sel.append(new Option(x.name || 'Option ' + (i + 1), String(i))); });
+    label.append(sel);
+    const go = el('button', 'lc-copy-go', 'Copy into “' + (current.name || 'this option') + '”'); go.type = 'button'; go.disabled = true;
+    sel.onchange = () => { go.disabled = sel.value === ''; };
+    go.onclick = () => {
+      const from = Number(sel.value);
+      if (!Number.isInteger(from) || from === active || !state.scenarios[from]) return;
+      if (typeof capturePendingScenarioInputs === 'function' && !capturePendingScenarioInputs()) return;
+      const before = structuredClone(state.scenarios[active]);
+      const copy = structuredClone(state.scenarios[from]);
+      copy.name = before.name;
+      state.scenarios[active] = copy;
+      state.sample = false;
+      try { templateUndo = null; } catch {}
+      lastCopy = { index: active, before, from: state.scenarios[from].name };
+      refresh();
+    };
+    bar.append(label, go);
+    const hint = el('p', 'lc-copy-hint', 'Copies every input and fee, then you change only what’s different. This option keeps its name.');
+    bar.append(hint);
+    if (lastCopy && lastCopy.index === active) {
+      const done = el('div', 'lc-copy-done');
+      done.append(el('span', '', '✓ Copied everything from “' + lastCopy.from + '”.'));
+      const undo = el('button', 'lc-copy-undo', 'Undo'); undo.type = 'button';
+      undo.onclick = () => { if (lastCopy) { state.scenarios[lastCopy.index] = lastCopy.before; lastCopy = null; refresh(); } };
+      done.append(undo);
+      bar.append(done);
+    } else if (lastCopy && lastCopy.index !== active) lastCopy = null;
+    form.prepend(bar);
+  }
+  if (typeof renderEditor === 'function') {
+    const originalEditor = renderEditor;
+    // eslint-disable-next-line no-global-assign
+    renderEditor = function () { const out = originalEditor.apply(this, arguments); try { copyBar(); } catch {} return out; };
+    try { copyBar(); } catch {}
+  }
+
   if (!arrange()) {
     const mo = new MutationObserver(() => { if (arrange()) mo.disconnect(); });
     mo.observe(document.body, { childList: true, subtree: true });
