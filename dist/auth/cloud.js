@@ -12,7 +12,7 @@
   let profile = null, branding = null, currentId = null, currentTitle = '';
   // What a brand-new account (no comparisons yet) sees at sign-in: 'setup' = the Start a new comparison form,
   // 'editor' = the sample comparison, with New comparison on the left.
-  const NEW_USER_LANDING = 'setup';
+  const NEW_USER_LANDING = 'editor';
   // PREVIEW ONLY: add ?newuser=1 to the address to see what a brand-new account sees. Remove before going live.
   const FAKE_NEW_USER = /[?&]newuser=1\b/.test(location.search);
 
