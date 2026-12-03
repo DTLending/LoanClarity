@@ -4,10 +4,16 @@
 // Nothing is sent to the real database; everything lives in this browser tab.
 (function () {
   var q = location.search.match(/[?&]demo=(returning|new)/);
-  if (q) sessionStorage.setItem('lcDemo', q[1]);
+  if (q) {
+    // Every visit to a demo link starts clean: no leftover comparisons or drafts from earlier clicks.
+    sessionStorage.setItem('lcDemo', q[1]);
+    sessionStorage.removeItem('lcDemoDb:' + q[1]); sessionStorage.removeItem('lc-tab');
+    Object.keys(localStorage).filter(function (k) { return k.indexOf('lc-draft-v1:') === 0; }).forEach(function (k) { localStorage.removeItem(k); });
+    history.replaceState(null, '', location.pathname);
+  }
   var mode = sessionStorage.getItem('lcDemo');
   if (!mode) return;
-  var HOST = 'qkejzlomzxnwlrdcugbm.supabase.co', UID = 'dddddddd-0000-4000-8000-000000000001';
+  var HOST = 'qkejzlomzxnwlrdcugbm.supabase.co', UID = mode === 'new' ? 'dddddddd-0000-4000-8000-000000000002' : 'dddddddd-0000-4000-8000-000000000001';
   var user = { id: UID, email: 'demo@loanclarity.com', aud: 'authenticated', role: 'authenticated' };
   localStorage.setItem('sb-qkejzlomzxnwlrdcugbm-auth-token', JSON.stringify({ access_token: 'demo', token_type: 'bearer', expires_in: 86400, expires_at: Math.floor(Date.now() / 1000) + 86400, refresh_token: 'demo', user: user }));
   var profile = { id: UID, full_name: 'Demo Loan Officer', title: 'Loan Officer', company_name: 'Demo Mortgage Co.', nmls_id: '000000', company_nmls: '000000', phone: '555-555-5555', contact_email: 'demo@loanclarity.com', setup_completed_at: '2026-12-01T00:00:00Z', brand_color: '', brand_accent: '' };
