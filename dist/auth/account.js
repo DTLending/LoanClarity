@@ -77,6 +77,7 @@
     document.getElementById('accountEmail').textContent = user.email || '';
     const { data: p, error } = await client.from('profiles').select('*').eq('id', user.id).maybeSingle();
     if (error) return setStatus(pStatus, 'Couldn’t load your profile. Refresh to try again.', 'error');
+    form.view_alerts.checked = !p || p.view_alerts !== false;
     if (p) { FIELDS.forEach(f => { form[f].value = p[f] || ''; }); logoPath = p.logo_path || null; headshotPath = p.headshot_path || null; }
     formatPhoneField();
     if (!form.contact_email.value) form.contact_email.value = user.email || '';
@@ -108,6 +109,7 @@
       const v = (form[f].value || '').toLowerCase();
       row[f] = /^#[0-9a-f]{6}$/.test(v) && v !== COLOR_DEFAULTS[f] ? v : null;
     }
+    row.view_alerts = form.view_alerts.checked;
     busy(form, true);
     const finishing = document.body.classList.contains('lc-setup');
     if (finishing) row.setup_completed_at = new Date().toISOString();
