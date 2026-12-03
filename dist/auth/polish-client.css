@@ -129,7 +129,7 @@
  .lc-in input{flex:1;min-width:0;border:0;outline:0;padding:11px 0;font:16px system-ui,sans-serif;color:var(--ink);background:transparent}
  .lc-in-row{display:flex;gap:6px}
  .lc-in-row .lc-in{flex:1}
- .lc-in-row select{border:1px solid #bdc9d0;border-radius:10px;padding:0 8px;font:600 15px system-ui,sans-serif;background:#fff;color:var(--navy)}
+ .lc-in-row select{flex:0 0 68px;width:68px!important;min-width:0;border:1px solid #bdc9d0;border-radius:10px;padding:0 8px;font:600 15px system-ui,sans-serif;background:#fff;color:var(--navy)}
  .lc-change-notes{margin-top:14px}
  .lc-change-notes textarea{border:1px solid #bdc9d0;border-radius:10px;padding:10px 12px;font:16px/1.45 system-ui,sans-serif;resize:vertical;color:var(--ink)}
  .lc-change-notes textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
@@ -146,6 +146,8 @@
 }
 @media screen and (max-width:700px){
  .lc-change-grid{grid-template-columns:1fr}
+ .lc-btoast{left:16px;right:16px;transform:translateY(20px);text-align:center}
+ .lc-btoast.lc-show{transform:none}
  body.lc-has-callbar .lc-btoast{bottom:88px}
  .lc-change-actions button{flex:1}
 }
