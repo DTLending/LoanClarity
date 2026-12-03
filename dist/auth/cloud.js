@@ -202,6 +202,20 @@
     if (!renderShared(data, false)) return fail('This comparison couldn’t be displayed. Please contact your loan officer.');
     document.documentElement.classList.remove('lc-locked');
     startLiveUpdates(token, data.version);
+    alertLoanOfficer(token);
+  }
+
+  // Tell the loan officer their borrower opened the link: once per open (a refresh in the same tab doesn't count),
+  // and never when the person viewing is signed in to LoanClarity (e.g. the LO checking their own link).
+  async function alertLoanOfficer(token) {
+    try {
+      const k = 'lc-opened:' + token;
+      if (sessionStorage.getItem(k)) return;
+      sessionStorage.setItem(k, '1');
+      const { data: s } = await client.auth.getSession();
+      if (s && s.session) return;
+      await client.functions.invoke('notify-view', { body: { token } });
+    } catch {}
   }
 
   function renderShared(data, isUpdate) {
