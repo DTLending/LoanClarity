@@ -10,6 +10,11 @@
   const { client } = window.LC;
   const FORMAT = 'dtl-comparison-v1';
   let profile = null, branding = null, currentId = null, currentTitle = '';
+  // What a brand-new account (no comparisons yet) sees at sign-in: 'setup' = the Start a new comparison form,
+  // 'editor' = the sample comparison, with New comparison on the left.
+  const NEW_USER_LANDING = 'setup';
+  // PREVIEW ONLY: add ?newuser=1 to the address to see what a brand-new account sees. Remove before going live.
+  const FAKE_NEW_USER = /[?&]newuser=1\b/.test(location.search);
 
   // ---------- helpers ----------
   const el = (tag, attrs = {}, ...kids) => {
@@ -439,8 +444,36 @@
     if (link) showShareResult(link);
   }
 
+  // Open one saved comparison (row needs id and updated_at). Uses this computer's newer draft if there is one.
+  async function openSaved(r) {
+    const d = readDraft();
+    if (d && d.currentId === r.id && d.savedAt && new Date(d.savedAt) > new Date(r.updated_at)) {
+      // This computer has newer, not-yet-uploaded changes to this comparison: use them.
+      if (restoreDraft()) { scheduleCloudSave(); return true; }
+    }
+    const { data: full, error: e } = await client.from('comparisons').select('id, title, data').eq('id', r.id).single();
+    if (e) { notice('Couldn’t open that comparison. Please try again.'); return false; }
+    try { const st = readComparison(full.data); try { $('comparisonSetup').close(); } catch {} openState(st); currentId = full.id; currentTitle = full.title; titleAuto = full.title === defaultTitle(); saveDraftNow(); setSaveState('saved'); window.scrollTo(0, 0); notice('Opened: ' + full.title + '.'); return true; }
+    catch { notice('That comparison couldn’t be opened. It may be from an older version.'); return false; }
+  }
+
+  // At sign-in: go straight to whatever was worked on last (this computer's draft or the newest saved one).
+  // Returns false when the account has nothing to open yet.
+  async function openLastWorkedOn() {
+    const d = readDraft();
+    let latest = null;
+    if (!FAKE_NEW_USER) {
+      const { data } = await client.from('comparisons').select('id, updated_at').order('updated_at', { ascending: false }).limit(1);
+      latest = data && data[0];
+    }
+    const draftOk = !FAKE_NEW_USER && d && d.state && !d.state.sample && valid(d.state);
+    if (draftOk && (!latest || (d.savedAt && new Date(d.savedAt) >= new Date(latest.updated_at)))) return restoreDraft();
+    if (latest) return openSaved(latest);
+    return false;
+  }
+
   async function openLibrary(opts = {}) {
-    const home = !!opts.home || (typeof comparisonStarted !== 'undefined' && !comparisonStarted);
+    const home = !!opts.home;
     dialog.classList.toggle('lc-home', home);
     if (!dialog.open) dialog.showModal();
     dialog.replaceChildren(el('h2', { id: 'lcLibTitle', text: 'My comparisons' }), el('p', { text: 'Loading…' }));
@@ -465,15 +498,7 @@
         openLibrary();
       });
       const open = el('button', { type: 'button', class: 'primary', text: 'Open', onclick: async () => {
-        const d = readDraft();
-        if (d && d.currentId === r.id && d.savedAt && new Date(d.savedAt) > new Date(r.updated_at)) {
-          // This computer has newer, not-yet-uploaded changes to this comparison: use them.
-          if (restoreDraft()) { dialog.close(); scheduleCloudSave(); return; }
-        }
-        const { data: full, error: e } = await client.from('comparisons').select('id, title, data').eq('id', r.id).single();
-        if (e) return notice('Couldn’t open that comparison. Please try again.');
-        try { const st = readComparison(full.data); try { $('comparisonSetup').close(); } catch {} openState(st); currentId = full.id; currentTitle = full.title; titleAuto = full.title === defaultTitle(); saveDraftNow(); setSaveState('saved'); dialog.close(); notice('Opened: ' + full.title + '.'); }
-        catch { notice('That comparison couldn’t be opened. It may be from an older version.'); }
+        if (await openSaved(r)) dialog.close();
       } });
       const linkInfo = el('div', { class: 'lc-small' });
       if (myLink) {
@@ -520,7 +545,7 @@
     dialog.replaceChildren(
       el('h2', { id: 'lcLibTitle', text: 'My comparisons' }),
       el('p', { text: 'Your comparisons save to your account automatically as you work, and are available on any computer you sign in from.' }),
-      el('div', { class: 'lc-save-row' }, el('label', {}, 'Name this comparison', titleInput), saveBtn, currentId ? saveNew : '', share),
+      comparisonStarted ? el('div', { class: 'lc-save-row' }, el('label', {}, 'Name this comparison', titleInput), saveBtn, currentId ? saveNew : '', share) : '',
       el('div', { class: 'lc-home-actions' }, el('button', { type: 'button', text: '+ New comparison', onclick: () => { dialog.close(); openComparisonSetup(); } })),
       el('h3', { text: 'Your comparisons' }),
       list,
@@ -539,9 +564,11 @@
     save.hidden = true;
     load.hidden = true;
     const quickSave = el('button', { type: 'button', id: 'lcSave', text: 'Save now', onclick: () => saveToAccount() });
-    const lib = el('button', { type: 'button', id: 'lcLibraryBtn', text: 'My comparisons', onclick: openLibrary });
+    const lib = el('button', { type: 'button', id: 'lcLibraryBtn', text: 'Open scenario', onclick: () => openLibrary() });
     const share = el('button', { type: 'button', id: 'lcShare', text: 'Share with borrower', onclick: shareCurrent });
-    save.before(quickSave, lib, share);
+    save.before(quickSave, share);
+    const newBtn = $('newComparison');
+    if (newBtn) newBtn.after(lib); else save.before(lib);
     quickSave.after(el('span', { id: 'lcSaveState', class: 'lc-save-state', role: 'status', 'aria-live': 'polite' }));
     // Starting a new comparison means the next save is a new record.
     const form = $('setupForm');
@@ -616,7 +643,11 @@
     addToolbarButtons();
     addSetupOpenFromAccount();
     await Promise.all([loadProfile(session.user.id), syncTemplates(session.user.id)]);
-    if (!restored) { try { $('comparisonSetup').close(); } catch {} openLibrary({ home: true }); }
+    if (restored) return;
+    if (await openLastWorkedOn()) return;
+    // Brand-new account, nothing to open yet.
+    if (NEW_USER_LANDING === 'setup') { try { if (!$('comparisonSetup').open) openComparisonSetup(); } catch {} }
+    else { try { $('comparisonSetup').close(); } catch {} window.scrollTo(0, 0); notice('Click “New comparison” on the left to build your first comparison.'); }
   }
 
   if (window.LC.shared) sharedView(); else signedIn();
