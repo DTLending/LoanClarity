@@ -70,8 +70,8 @@
     "dist/_headers": "e6dad58bf5d5ee773f0a6417608c2de9e4427bad591135aa3fce8b93cb0e2db3",
     "dist/_redirects": "357ef620f2bde1619e34eb61a7dca6b5c78e099f6ae875dbfdd892f36832072c",
     "dist/account.html": "c6dceec541dfcec2025ccce1446fa12473ad732115c9d5477105e89640ebef9b",
-    "dist/app.html": "e3da3cba70f24276b72206f118118e82dee00d4d5facdbd0ba01e7f2e2026f09",
-    "dist/app.js": "a61608322910c4c01fb02be1b7221c68e6b34b91fd558e9b1a7c4a5381bc17d4",
+    "dist/app.html": "aa5b1f4619dd9083a560c7277a4489c12ae385c2c0175ed7a348dfd48599a7b4",
+    "dist/app.js": "2b7719a389ee3752bc85dc26cc611fcd6e691b7694c0c8d592289ebd17532be9",
     "dist/apr-ui.js": "b3c35ae7bd7d3f6d435580f0af52851014649801dbe79edf4d2b9db7f23714c1",
     "dist/apr.css": "251170fdca40c630eacf756bd3eab30e63ba1d21ba8b03c5f23169ed982bfbd3",
     "dist/apr.js": "7571a15050ca941d03d082d214d6b04b0a96d0f387109b1debb0a52dffa2781f",
@@ -149,6 +149,7 @@
     "test-title.cjs": "00cc38d340006909b618483cc8044bbeb56e2c7e79a4d761ff1ead1e5921f5db",
     "test-usda.cjs": "906d7ed2155a150ef839ca444bd7a340bb0b08443ed3be1b4d9ed8d658c62a04",
     "test-view-switch.cjs": "ff4da0e726086bfa0b3da1df307e28da5d111b1e172cfebd77d4ac052d5775b4",
-    "test-workflow.cjs": "96ee9936b1209ceeb871758263ed7d6f51dd5a377faaab9133d60b5ae1ef11a8"
+    "test-workflow.cjs": "96ee9936b1209ceeb871758263ed7d6f51dd5a377faaab9133d60b5ae1ef11a8",
+    "test-paid-upfront.cjs": "1ac1f0765a2942b3552ae77b58c174a3d50fee08a524a4fa6a646d17fb4d91b1"
   }
 }
