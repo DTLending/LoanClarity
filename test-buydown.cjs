@@ -44,5 +44,10 @@ assert(!get('comparison').innerHTML.includes('differs from the estimated subsidy
 assert(!get('printFees').innerHTML.includes('differs from the estimated subsidy'));
 run('duplicate()');run('state.scenarios[1].buydown.cost=12');assert.equal(run('state.scenarios[0].buydown.cost'),9000);
 get('buydownEnabled').onchange({target:{checked:false},stopPropagation(){}});assert.equal(run('state.scenarios[1].buydown'),undefined);
+run("state.scenarios[1].name='Permanent buydown only';renderResults();");
+const schedule=get('comparison').innerHTML.split('<section class="buydown-comparison">')[1];
+assert(!schedule.includes('Permanent buydown only'));
+assert(!get('comparison').innerHTML.includes('No temporary buydown'));
+assert(get('cards').innerHTML.includes('Permanent buydown only'));
 assert(run('valid(state)'));run("state.scenarios[0].buydown.payer='Unknown'");assert.equal(run('valid(state)'),false);
 console.log('Temporary buydown: all plans/payers, cash, subsidy schedule, APR, invalid inputs, editor, print, save and independent copies passed.');

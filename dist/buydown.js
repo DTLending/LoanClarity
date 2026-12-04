@@ -5,7 +5,7 @@
  function estimate(s){const r=loanModel.calculate(s,state.years);return r.buydown;}
  function table(s,r,editor=false){
   const b=s.buydown,d=r.buydown;
-  if(!b)return '<p>No temporary buydown.</p>';
+  if(!b)return '';
   if(d.error)return editor?'<p class="warning">'+esc(d.error)+'</p>':'<p>Payment schedule unavailable.</p>';
   const extra=r.total-r.pi;
   const mi= r.monthlyMi??s.mi;
@@ -48,7 +48,7 @@
   originalResults();updatePreview();
   if(!state.scenarios.some(s=>s.buydown))return;
   const all=state.scenarios.map(s=>loanModel.calculate(s,state.years));
-  $('comparison').insertAdjacentHTML('beforeend','<section class="buydown-comparison"><h3>Temporary buydown payment schedule</h3><p class="hint">The monthly housing payments above show the full note-rate payment. Temporary borrower payments are shown below.</p><div class="buydown-schedules">'+state.scenarios.map((s,i)=>'<article><h4>'+esc(s.name)+'</h4>'+table(s,all[i])+'</article>').join('')+'</div></section>');
+  $('comparison').insertAdjacentHTML('beforeend','<section class="buydown-comparison"><h3>Temporary buydown payment schedule</h3><p class="hint">The monthly housing payments above show the full note-rate payment. Temporary borrower payments are shown below.</p><div class="buydown-schedules">'+state.scenarios.map((s,i)=>s.buydown?'<article><h4>'+esc(s.name)+'</h4>'+table(s,all[i])+'</article>':'').join('')+'</div></section>');
  };
  renderEditor();renderResults();
 })();
