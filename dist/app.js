@@ -240,7 +240,7 @@ function renderPrintFees(all){
 function refresh(){renderEditor();renderResults();if(typeof renderGuide==='function')renderGuide();}
 function populate(){ensurePropertyExpenses();$('property').innerHTML=state.transaction==='refinance'?'<option>Estimated Home Value</option><option>Loan Options</option>':'<option>Purchase Price</option><option>Loan Options</option>';if(!['Purchase Price','Estimated Home Value','Loan Options'].includes(state.property)){state.previousPropertyLabel=state.property;state.property=/purchase price/i.test(state.property)?'Purchase Price':'Loan Options';}['years','client','property','advisor','date','notes'].forEach(k=>$(k).value=state[k]);refresh();}
 ['client','property','advisor','date','notes'].forEach(k=>$(k).addEventListener('input',e=>{state[k]=e.target.value}));
-$('years').onchange=e=>{if(!e.target.checkValidity()||!e.target.value){e.target.value=state.years;return}state.years=Number(e.target.value);renderResults()};$('baseline').onchange=e=>{state.baseline=Number(e.target.value);renderResults()};
+$('years').onchange=e=>{if(!e.target.checkValidity()||!e.target.value||!Number.isInteger(Number(e.target.value))){e.target.value=state.years;return}state.years=Number(e.target.value);renderResults()};$('baseline').onchange=e=>{state.baseline=Number(e.target.value);renderResults()};
 $('editToggle').onclick=()=>{$('editor').hidden=!$('editor').hidden;$('editToggle').textContent=$('editor').hidden?'Edit scenarios':'Client view'};
 function captureScenarioInput(t){
  if(t.disabled||t.readOnly||!t.matches('input,select[data-field]')||!t.checkValidity()||(t.type==='number'&&t.value===''))return;

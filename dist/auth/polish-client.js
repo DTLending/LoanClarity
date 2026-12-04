@@ -61,7 +61,7 @@
     if (head && head.classList.contains('sectionhead')) {
       let k = head.querySelector('.lc-cost-key');
       if (!k) { k = document.createElement('p'); k.className = 'lc-cost-key'; head.querySelector('div')?.append(k); }
-      k.textContent = years + '-year cost = interest, mortgage insurance and upfront costs over the first ' + years + ' years, less credits.';
+      k.textContent = years + '-year cost = interest, mortgage insurance and upfront costs over the first ' + years + ' years, less credits and temporary buydown subsidies.';
     }
   }
 

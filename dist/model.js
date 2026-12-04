@@ -92,5 +92,22 @@ const alreadyPaid=borrower.filter(f=>f.timing==='Already paid').reduce((a,f)=>a+
 const piti=pi+annualTax/12+s.insurance/12+s.flood/12;
 return {buydown,pmiNotRequired,monthlyMi,credit,fundsNeeded,refinance,fees,annualTax,points,down,base,financed,loan,pi,piti,total:piti+monthlyMi+s.hoa+assistance.monthly,cash:fundsNeeded+closingFees-credit-(refinance?0:s.earnest)-assistance.funds,assistance,upfront,interest,principal,balance,mi,cost:upfront-credit+interest+mi-(buydown?.savings||0),months,alreadyPaid,closingFees};
 }
-if(typeof module!=='undefined')module.exports={calculate,payment,lenderTitlePremium,fhaDefaults,vaDefaults,usdaDefaults,validSubordinate,subordinateSummary,buydownPlans,validBuydown,buydownSummary};root.loanModel={calculate,payment,lenderTitlePremium,fhaDefaults,vaDefaults,usdaDefaults,validSubordinate,subordinateSummary,buydownPlans,validBuydown,buydownSummary};
+// Sum actual borrower payments over a common horizon, including months after
+// shorter buydowns end. Escrows are held level; MI and second loans expire.
+function paymentTotals(s,months){
+ if(!Number.isInteger(months)||months<1||months>480)throw new Error('Choose a comparison period from 1 to 40 years.');
+ const r=calculate(s,months/12),round=v=>Math.round(v*100)/100;
+ if(r.buydown?.error)return null;
+ let pi=0,housing=0;
+ for(let month=1;month<=months;month++){
+  const period=r.buydown?.periods.find(p=>month>=p.start&&month<=p.end);
+  const first=month>s.term*12?0:period?period.pi:r.pi;
+  const mi=month<=Math.min(s.miMonths,s.term*12)?r.monthlyMi:0;
+  const second=s.subordinate?.repayment==='amortizing'&&month<=s.subordinate.termMonths?r.assistance.monthly:0;
+  pi+=round(first);housing+=round(first+r.annualTax/12+s.insurance/12+s.flood/12+s.hoa+mi+second);
+ }
+ const borrowerBuydown=s.buydown?.payer==='Borrower'?s.buydown.cost:0;
+ return {pi:round(pi),housing:round(housing),borrowerBuydown,withBuydown:round(housing+borrowerBuydown),loanCost:r.cost,balance:r.balance};
+}
+if(typeof module!=='undefined')module.exports={calculate,payment,lenderTitlePremium,fhaDefaults,vaDefaults,usdaDefaults,validSubordinate,subordinateSummary,buydownPlans,validBuydown,buydownSummary,paymentTotals};root.loanModel={calculate,payment,lenderTitlePremium,fhaDefaults,vaDefaults,usdaDefaults,validSubordinate,subordinateSummary,buydownPlans,validBuydown,buydownSummary,paymentTotals};
 })(typeof window!=='undefined'?window:globalThis);

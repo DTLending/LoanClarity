@@ -16,3 +16,6 @@ References checked December 4, 2026:
 - CFPB Regulation Z 1026.17(c)(1), interpretations 3–5: https://www.consumerfinance.gov/rules-policy/regulations/1026/17/
 
 Validation: all root tests and JavaScript syntax checks; browser QA of enabling, selecting 2-1, estimating cost, changing payer and cost, borrower cash/APR updates and client-view schedule, using local synthetic data with no backend. Live account persistence and PDF pagination were not end-to-end tested.
+
+## Comparison horizons
+The editable comparison horizon accepts 1–40 whole years and is saved with the comparison. All scenarios show cumulative principal-and-interest payments, housing payments and total loan cost for that same horizon. Each distinct temporary buydown duration also gets a comparison across all scenarios (including those without a buydown), with borrower-paid buydown cost shown separately. Monthly payment totals use cents, include the applicable subsidy periods, and return to the note payment afterward. First-mortgage payments and MI stop at their terms; amortizing second-mortgage payments stop at their term. Property expenses continue and are held constant. Total loan cost uses the existing interest/MI/fees less credits and subsidy calculation, distinct from total payments.

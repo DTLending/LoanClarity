@@ -47,6 +47,10 @@ get('buydownEnabled').onchange({target:{checked:false},stopPropagation(){}});ass
 run("state.scenarios[1].name='Permanent buydown only';renderResults();");
 const schedule=get('comparison').innerHTML.split('<section class="buydown-comparison">')[1];
 assert(!schedule.includes('Permanent buydown only'));
+assert(get('comparison').innerHTML.split('<section class="buydown-comparison">')[0].includes('Permanent buydown only'));
+get('years').onchange({target:{value:'7',checkValidity:()=>true}});
+assert.equal(run('state.years'),7);assert(get('comparison').innerHTML.includes('Total payments & loan cost over 7 years'));
+assert(get('comparison').innerHTML.includes('Temporary buydown comparison — first 36 months'));
 assert(!get('comparison').innerHTML.includes('No temporary buydown'));
 assert(get('cards').innerHTML.includes('Permanent buydown only'));
 assert(run('valid(state)'));run("state.scenarios[0].buydown.payer='Unknown'");assert.equal(run('valid(state)'),false);

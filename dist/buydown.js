@@ -44,11 +44,23 @@
   if(s.buydown&&estimate(s).error){window.alert(estimate(s).error);return false;}
   return true;
  };
+ function totalsTable(months,title,custom=false){
+  const totals=state.scenarios.map(s=>loanModel.paymentTotals(s,months));
+  const rows=[['Total principal & interest payments','pi'],['Total housing payments','housing']];
+  if(custom)rows.push(['Total loan cost','loanCost']);
+  else rows.push(['Borrower-paid buydown cost','borrowerBuydown'],['Housing payments + borrower-paid buydown cost','withBuydown']);
+  return '<section class="payment-comparison"><h3>'+title+'</h3><table><thead><tr><th scope="col">Over the first '+months+' months</th>'+state.scenarios.map(s=>'<th scope="col">'+esc(s.name)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([label,key])=>'<tr><th scope="row">'+label+'</th>'+totals.map(t=>'<td>'+(t?precise(t[key]):'Unavailable')+'</td>').join('')+'</tr>').join('')+'</tbody></table><p class="hint">Housing payments include principal, interest, property taxes, insurance, mortgage insurance, HOA and scheduled second-mortgage payments. Estimates assume unchanged property expenses.'+(custom?' Total loan cost includes first-mortgage interest, mortgage insurance and loan fees, less credits and temporary buydown subsidies; it excludes principal and ongoing property expenses.':' The combined row adds only borrower-paid buydown cost, not other closing costs.')+'</p></section>';
+ }
  renderResults=function(){
   originalResults();updatePreview();
-  if(!state.scenarios.some(s=>s.buydown))return;
-  const all=state.scenarios.map(s=>loanModel.calculate(s,state.years));
-  $('comparison').insertAdjacentHTML('beforeend','<section class="buydown-comparison"><h3>Temporary buydown payment schedule</h3><p class="hint">The monthly housing payments above show the full note-rate payment. Temporary borrower payments are shown below.</p><div class="buydown-schedules">'+state.scenarios.map((s,i)=>s.buydown?'<article><h4>'+esc(s.name)+'</h4>'+table(s,all[i])+'</article>':'').join('')+'</div></section>');
+  let html=totalsTable(state.years*12,'Total payments & loan cost over '+state.years+' years',true);
+  const horizons=[...new Set(state.scenarios.filter(s=>s.buydown).map(s=>loanModel.buydownPlans[s.buydown.plan].length*12))].sort((a,b)=>a-b);
+  for(const months of horizons)html+=totalsTable(months,'Temporary buydown comparison — first '+months+' months');
+  if(horizons.length){
+   const all=state.scenarios.map(s=>loanModel.calculate(s,state.years));
+   html+='<section class="buydown-comparison"><h3>Temporary buydown payment schedule</h3><p class="hint">The monthly housing payments above show the full note-rate payment. Temporary borrower payments are shown below.</p><div class="buydown-schedules">'+state.scenarios.map((s,i)=>s.buydown?'<article><h4>'+esc(s.name)+'</h4>'+table(s,all[i])+'</article>':'').join('')+'</div></section>';
+  }
+  $('comparison').insertAdjacentHTML('beforeend',html);
  };
  renderEditor();renderResults();
 })();
