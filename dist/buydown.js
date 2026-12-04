@@ -52,7 +52,7 @@
   const rows=[['Total principal & interest payments','pi'],['Total housing payments','housing']];
   if(custom)rows.push(['Total loan cost','loanCost']);
   else rows.push(['Borrower-paid buydown cost','borrowerBuydown'],['Housing payments + borrower-paid buydown cost','withBuydown']);
-  return '<section class="payment-comparison"><h3>'+title+'</h3><table><thead><tr><th scope="col">Over the first '+months+' months</th>'+state.scenarios.map(s=>'<th scope="col">'+esc(s.name)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([label,key])=>'<tr><th scope="row">'+label+'</th>'+totals.map(t=>'<td>'+(t?precise(t[key]):'Unavailable')+'</td>').join('')+'</tr>').join('')+'</tbody></table><p class="hint">Housing payments include principal, interest, property taxes, insurance, mortgage insurance, HOA and scheduled second-mortgage payments. Estimates assume unchanged property expenses.'+(custom?' Total loan cost includes first-mortgage interest, mortgage insurance and loan fees, less credits and temporary buydown subsidies; it excludes principal and ongoing property expenses.':' The combined row adds only borrower-paid buydown cost, not other closing costs.')+'</p></section>';
+  return '<section class="payment-comparison"><h3>'+title+'</h3>'+(custom?'<div class="comparison-horizon"><label for="paymentComparisonYears">Compare over <input id="paymentComparisonYears" type="number" min="1" max="40" step="1" value="'+state.years+'"> years</label></div>':'')+'<table><thead><tr><th scope="col">Over the first '+months+' months</th>'+state.scenarios.map(s=>'<th scope="col">'+esc(s.name)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([label,key])=>'<tr><th scope="row">'+label+'</th>'+totals.map(t=>'<td>'+(t?precise(t[key]):'Unavailable')+'</td>').join('')+'</tr>').join('')+'</tbody></table><p class="hint">Housing payments include principal, interest, property taxes, insurance, mortgage insurance, HOA and scheduled second-mortgage payments. Estimates assume unchanged property expenses.'+(custom?' Total loan cost includes first-mortgage interest, mortgage insurance and loan fees, less credits and temporary buydown subsidies; it excludes principal and ongoing property expenses.':' The combined row adds only borrower-paid buydown cost, not other closing costs.')+'</p></section>';
  }
  renderResults=function(){
   originalResults();updatePreview();
@@ -64,6 +64,11 @@
    html+='<section class="buydown-comparison"><h3>Temporary buydown payment schedule</h3><p class="hint">The monthly housing payments above show the full note-rate payment. Temporary borrower payments are shown below.</p><div class="buydown-schedules">'+state.scenarios.map((s,i)=>s.buydown?'<article><h4>'+esc(s.name)+'</h4>'+table(s,all[i])+'</article>':'').join('')+'</div></section>';
   }
   $('comparison').insertAdjacentHTML('beforeend',html);
+  $('paymentComparisonYears').onchange=e=>{
+   const input=e.target,value=Number(input.value);
+   if(!input.checkValidity()||!Number.isInteger(value)||value<1||value>40){input.value=state.years;return;}
+   state.years=value;$('years').value=value;renderResults();$('paymentComparisonYears').focus({preventScroll:true});
+  };
  };
  renderEditor();renderResults();
 })();

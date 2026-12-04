@@ -49,6 +49,10 @@ const schedule=get('comparison').innerHTML.split('<section class="buydown-compar
 assert(!schedule.includes('Permanent buydown only'));
 assert(get('comparison').innerHTML.split('<section class="buydown-comparison">')[0].includes('Permanent buydown only'));
 get('years').onchange({target:{value:'7',checkValidity:()=>true}});
+get('paymentComparisonYears').onchange({target:{value:'9',checkValidity:()=>true}});
+assert.equal(run('state.years'),9);assert(get('comparison').innerHTML.includes('Total payments & loan cost over 9 years'));
+get('paymentComparisonYears').onchange({target:{value:'0',checkValidity:()=>false}});assert.equal(run('state.years'),9);
+get('paymentComparisonYears').onchange({target:{value:'7',checkValidity:()=>true}});
 assert.equal(run('state.years'),7);assert(get('comparison').innerHTML.includes('Total payments & loan cost over 7 years'));
 assert(get('comparison').innerHTML.includes('Temporary buydown comparison — first 36 months'));
 assert(!get('comparison').innerHTML.includes('No temporary buydown'));
