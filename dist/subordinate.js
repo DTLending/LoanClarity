@@ -32,7 +32,8 @@
  renderEditor=function(){
   original();const compact=$('guideLoan');if(!compact)return;
   const a=state.scenarios[active].subordinate,section=document.createElement('div');section.className='subordinate-control';
-  const button=document.createElement('button');button.id='subordinateButton';button.type='button';button.textContent=a?'Edit subordinate financing / DPA':'+ Add subordinate financing / DPA';button.onclick=open;section.appendChild(button);
+  const actions=document.createElement('div');actions.id='loanOptionActions';actions.className='loan-option-actions';section.appendChild(actions);
+  const button=document.createElement('button');button.id='subordinateButton';button.type='button';button.textContent=a?'Edit subordinate financing / DPA':'+ Add subordinate financing / DPA';button.onclick=open;actions.appendChild(button);
   if(a){const p=document.createElement('p'),r=loanModel.subordinateSummary(a);p.className='hint';p.textContent=(a.name?a.name+' · ':'')+(a.type==='grant'?'DPA grant':a.repayment==='deferred'?'Deferred second mortgage':'Second mortgage')+' · '+precise(a.amount)+' · '+precise(r.monthly)+' / month';section.appendChild(p);}
   compact.appendChild(section);
  };
