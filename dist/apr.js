@@ -31,7 +31,14 @@
   if(!Number.isFinite(offset)||offset<0||offset>charges||offset>available)error='APR credit allocation exceeds available credits or finance charges.';
   if(!Number.isInteger(months)||months<0||months>12||!Number.isInteger(days)||days<0||days>29||months+days/30<=0)error='Enter valid first-payment timing.';
   if(!Number.isInteger(n)||n<1||n>600||!Number.isInteger(miMonths)||miMonths<0||!Number.isFinite(mi)||mi<0||!Number.isFinite(charges)||!Number.isFinite(r.pi)||!Number.isFinite(amount)||amount<=0)error='Review loan amount, charges, term and mortgage insurance.';
-  const payments=error?[]:Array.from({length:n},(_,i)=>r.pi+(i<miMonths?mi:0));
+  if(r.buydown?.error)error=r.buydown.error;
+  // CFPB 1026.17(c)(1)-4: consumer-funded buydowns include the upfront
+  // finance charge and the reduced borrower payment stream. Third-party
+  // subsidies here are separate agreements; the note obligation is unchanged.
+  const payments=error?[]:Array.from({length:n},(_,i)=>{
+   const period=s.buydown?.payer==='Borrower'?r.buydown?.periods.find(p=>i+1>=p.start&&i+1<=p.end):null;
+   return (period?period.pi:r.pi)+(i<miMonths?mi:0);
+  });
   const apr=error?null:solve(amount,payments,months,days/30);
   return {apr,charges,offset,amount,unresolved,error:error||(apr===null?'APR could not be calculated.':''),rows};
  }

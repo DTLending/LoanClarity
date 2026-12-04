@@ -48,6 +48,21 @@ function subordinateSummary(a){
  if(!validSubordinate(a))throw new Error('Review subordinate financing inputs.');
  return {funds:a.amount,mortgage:a.type==='mortgage'?a.amount:0,grant:a.type==='grant'?a.amount:0,monthly:a.type==='mortgage'&&a.repayment==='amortizing'?Math.round(payment(a.amount,a.rate/1200,a.termMonths)*100)/100:0};
 }
+const buydownPlans={'1-0':[1],'1-1':[1,1],'2-1':[2,1],'3-2-1':[3,2,1]};
+function validBuydown(b){
+ return b===undefined||b===null||(typeof b==='object'&&Object.hasOwn(buydownPlans,b.plan)&&['Lender','Seller','Borrower'].includes(b.payer)&&Number.isFinite(b.cost)&&b.cost>=0&&b.cost<=1e8);
+}
+function buydownSummary(s,loan,pi,months){
+ const b=s.buydown;
+ if(!b)return null;
+ if(!validBuydown(b))throw new Error('Review temporary buydown inputs.');
+ const reductions=buydownPlans[b.plan],n=s.term*12;
+ if(s.rate<Math.max(...reductions)||n<=reductions.length*12)return {error:'The note rate must cover the selected reduction and the loan term must extend beyond the buydown.',periods:[],estimatedCost:0,savings:0};
+ const cents=v=>Math.round(v*100)/100;
+ const full=cents(pi);
+ const periods=reductions.map((reduction,i)=>{const reduced=cents(payment(loan,(s.rate-reduction)/1200,n));return {year:i+1,rate:s.rate-reduction,pi:reduced,subsidy:cents(full-reduced),start:i*12+1,end:(i+1)*12};});
+ return {periods,estimatedCost:cents(periods.reduce((sum,p)=>sum+p.subsidy*12,0)),savings:cents(periods.reduce((sum,p)=>sum+p.subsidy*Math.max(0,Math.min(12,months-p.start+1)),0)),error:''};
+}
 function calculate(s,years){
 const assistance=subordinateSummary(s.subordinate);
 const annualTax=s.taxMode==='percent'?s.price*s.taxPercent/100:s.tax;
@@ -59,6 +74,11 @@ const borrower=fees.filter(f=>f.payer==='Borrower');
 const financed=borrower.filter(f=>f.timing==='Financed').reduce((a,f)=>a+f.total,0);
 const loan=base+financed,n=s.term*12,r=s.rate/1200,pi=payment(loan,r,n),months=Math.min(Math.round(years*12),n);
 for(const f of fees){if(f.mode==='mn_title')f.total=lenderTitlePremium(loan,s.transaction);if(f.mode==='loan_percent')f.total=Math.round(loan*f.amount/100*100)/100;if(f.mode==='days')f.total=Math.round(loan*s.rate/100/365*f.amount*100)/100;if(f.mode==='loan_per_thousand')f.total=Math.round(loan*f.amount/1000*100)/100;}
+const buydown=buydownSummary(s,loan,pi,months);
+if(s.buydown){
+ const f={name:'Temporary buydown ('+s.buydown.plan+')',code:'temporary_buydown',amount:s.buydown.cost,total:s.buydown.cost,mode:'dollars',category:'Loan / third-party',leSection:'H',payer:s.buydown.payer,timing:'At closing',aprTreatment:s.buydown.payer==='Borrower'?'include':'exclude'};
+ fees.push(f);if(f.payer==='Borrower')borrower.push(f);
+}
 const points=loan*(s.points||0)/100;
 const pointsFee={name:'Discount points ('+(s.points||0)+'%)',amount:points,total:points,category:'Loan / third-party',mode:'dollars',payer:'Borrower',timing:'At closing'};
 fees.unshift(pointsFee);borrower.unshift(pointsFee);
@@ -70,7 +90,7 @@ const upfront=borrower.filter(f=>!['Prepaids','Escrows'].includes(f.category)).r
 const credit=(Number(s.credit)||0)+(refinance?0:(Number(s.sellerCredit)||0)),closingFees=borrower.filter(f=>f.timing==='At closing').reduce((a,f)=>a+f.total,0);
 const alreadyPaid=borrower.filter(f=>f.timing==='Already paid').reduce((a,f)=>a+f.total,0);
 const piti=pi+annualTax/12+s.insurance/12+s.flood/12;
-return {pmiNotRequired,monthlyMi,credit,fundsNeeded,refinance,fees,annualTax,points,down,base,financed,loan,pi,piti,total:piti+monthlyMi+s.hoa+assistance.monthly,cash:fundsNeeded+closingFees-credit-(refinance?0:s.earnest)-assistance.funds,assistance,upfront,interest,principal,balance,mi,cost:upfront-credit+interest+mi,months,alreadyPaid,closingFees};
+return {buydown,pmiNotRequired,monthlyMi,credit,fundsNeeded,refinance,fees,annualTax,points,down,base,financed,loan,pi,piti,total:piti+monthlyMi+s.hoa+assistance.monthly,cash:fundsNeeded+closingFees-credit-(refinance?0:s.earnest)-assistance.funds,assistance,upfront,interest,principal,balance,mi,cost:upfront-credit+interest+mi-(buydown?.savings||0),months,alreadyPaid,closingFees};
 }
-if(typeof module!=='undefined')module.exports={calculate,payment,lenderTitlePremium,fhaDefaults,vaDefaults,usdaDefaults,validSubordinate,subordinateSummary};root.loanModel={calculate,payment,lenderTitlePremium,fhaDefaults,vaDefaults,usdaDefaults,validSubordinate,subordinateSummary};
+if(typeof module!=='undefined')module.exports={calculate,payment,lenderTitlePremium,fhaDefaults,vaDefaults,usdaDefaults,validSubordinate,subordinateSummary,buydownPlans,validBuydown,buydownSummary};root.loanModel={calculate,payment,lenderTitlePremium,fhaDefaults,vaDefaults,usdaDefaults,validSubordinate,subordinateSummary,buydownPlans,validBuydown,buydownSummary};
 })(typeof window!=='undefined'?window:globalThis);
