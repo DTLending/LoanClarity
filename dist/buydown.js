@@ -3,19 +3,19 @@
  const options={'1-0':'1-0 — 1% reduction in year 1','1-1':'1-1 — 1% reduction in years 1 and 2','2-1':'2-1 — 2% in year 1, 1% in year 2','3-2-1':'3-2-1 — 3%, 2%, then 1% in years 1–3'};
  const originalEditor=renderEditor,originalResults=renderResults,originalCapture=capturePendingScenarioInputs;
  function estimate(s){const r=loanModel.calculate(s,state.years);return r.buydown;}
- function table(s,r){
+ function table(s,r,editor=false){
   const b=s.buydown,d=r.buydown;
   if(!b)return '<p>No temporary buydown.</p>';
-  if(d.error)return '<p class="warning">'+esc(d.error)+'</p>';
+  if(d.error)return editor?'<p class="warning">'+esc(d.error)+'</p>':'<p>Payment schedule unavailable.</p>';
   const extra=r.total-r.pi;
   const mi= r.monthlyMi??s.mi;
   const housing=(pi,start)=>pi+extra-(start>s.miMonths?mi:0);
   const last=d.periods.length;
-  return '<p><strong>'+esc(b.plan)+' buydown</strong> · '+esc(b.payer)+' pays '+precise(b.cost)+'</p><div class="tablewrap"><table><thead><tr><th>Period</th><th>Payment basis*</th><th>Borrower P&amp;I / month</th><th>Housing total / month</th></tr></thead><tbody>'+d.periods.map(p=>'<tr><td>Year '+p.year+'</td><td>'+p.rate.toFixed(3)+'%</td><td>'+precise(p.pi)+'</td><td>'+precise(housing(p.pi,p.start))+'</td></tr>').join('')+'<tr class="emphasis"><td>Year '+(last+1)+' onward</td><td>'+s.rate.toFixed(3)+'% note rate</td><td>'+precise(r.pi)+'</td><td>'+precise(housing(r.pi,last*12+1))+'</td></tr></tbody></table></div><p class="hint">*Payment basis is used to calculate the temporary payment subsidy; it does not change the note rate. Housing totals use current taxes, insurance, HOA and second-mortgage estimates; MI follows the entered duration and may change within a year.</p>'+(Math.abs(b.cost-d.estimatedCost)>.01?'<p class="warning">Entered cost '+precise(b.cost)+' differs from the estimated subsidy '+precise(d.estimatedCost)+'. Confirm the lender’s quote fully funds this payment schedule.</p>':'');
+  return '<p><strong>'+esc(b.plan)+' buydown</strong> · '+esc(b.payer)+' pays '+precise(b.cost)+'</p><div class="tablewrap"><table><thead><tr><th>Period</th><th>Payment basis*</th><th>Borrower P&amp;I / month</th><th>Housing total / month</th></tr></thead><tbody>'+d.periods.map(p=>'<tr><td>Year '+p.year+'</td><td>'+p.rate.toFixed(3)+'%</td><td>'+precise(p.pi)+'</td><td>'+precise(housing(p.pi,p.start))+'</td></tr>').join('')+'<tr class="emphasis"><td>Year '+(last+1)+' onward</td><td>'+s.rate.toFixed(3)+'% note rate</td><td>'+precise(r.pi)+'</td><td>'+precise(housing(r.pi,last*12+1))+'</td></tr></tbody></table></div><p class="hint">*Payment basis is used to calculate the temporary payment subsidy; it does not change the note rate. Housing totals use current taxes, insurance, HOA and second-mortgage estimates; MI follows the entered duration and may change within a year.</p>'+(editor&&Math.abs(b.cost-d.estimatedCost)>.01?'<p class="warning">Entered cost '+precise(b.cost)+' differs from the estimated subsidy '+precise(d.estimatedCost)+'. Confirm the lender’s quote fully funds this payment schedule.</p>':'');
  }
  function updatePreview(){
   const s=state.scenarios[active],r=loanModel.calculate(s,state.years);
-  if($('buydownPreview'))$('buydownPreview').innerHTML=s.buydown?table(s,r):'';
+  if($('buydownPreview'))$('buydownPreview').innerHTML=s.buydown?table(s,r,true):'';
  }
  function changed(){state.sample=false;renderResults();}
  renderEditor=function(){

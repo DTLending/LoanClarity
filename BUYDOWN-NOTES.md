@@ -2,7 +2,7 @@
 
 Each scenario can hold `buydown: {plan, payer, cost}`. Absent/null preserves legacy comparisons. Plans: 1-0, 1-1, 2-1, 3-2-1. Payers: Lender, Seller, Borrower. Full copies and saved/shared state preserve this object; closing-cost-only templates do not include it.
 
-The unchanged note rate, total loan amount (including financed fees) and original amortization term determine the full payment. Each temporary payment uses that same loan and term with the plan's percentage-point reduction. Rounded monthly payment differences times 12 produce the estimated subsidy. The editable cost is the quoted deposit; a mismatch warning asks the LO to verify funding. Negative payment-basis rates and terms ending within the buydown period are not supported.
+The unchanged note rate, total loan amount (including financed fees) and original amortization term determine the full payment. Each temporary payment uses that same loan and term with the plan's percentage-point reduction. Rounded monthly payment differences times 12 produce the estimated subsidy. The editable cost is the quoted deposit; an editor-only mismatch warning asks the LO to verify funding. This internal check is omitted from client, shared and printed comparison schedules. Negative payment-basis rates and terms ending within the buydown period are not supported.
 
 One derived itemized fee, never a persisted template fee, records the cost and payer. Only Borrower adds cost to borrower fees and cash to close. Do not enter the same amount as another fee or a seller/lender credit. Selected-period borrower cost subtracts the scheduled subsidies received, while retaining any borrower-paid upfront cost. Full note amortization, principal and balance remain unchanged.
 

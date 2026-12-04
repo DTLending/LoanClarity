@@ -40,6 +40,8 @@ assert.equal(run('state.scenarios[0].buydown.cost'),9000);assert(run('valid(stat
 assert(get('comparison').innerHTML.includes('Year 4 onward'));
 assert(get('printFees').innerHTML.includes('Temporary buydown (3-2-1)'));
 assert(get('buydownPreview').innerHTML.includes('differs from the estimated subsidy'));
+assert(!get('comparison').innerHTML.includes('differs from the estimated subsidy'));
+assert(!get('printFees').innerHTML.includes('differs from the estimated subsidy'));
 run('duplicate()');run('state.scenarios[1].buydown.cost=12');assert.equal(run('state.scenarios[0].buydown.cost'),9000);
 get('buydownEnabled').onchange({target:{checked:false},stopPropagation(){}});assert.equal(run('state.scenarios[1].buydown'),undefined);
 assert(run('valid(state)'));run("state.scenarios[0].buydown.payer='Unknown'");assert.equal(run('valid(state)'),false);
