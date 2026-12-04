@@ -278,7 +278,7 @@
         }
       } finally { busyCheck = false; }
     };
-    const timer = setInterval(check, 45000);
+    const timer = setInterval(check, 5000); // borrower page checks for changes every 5 seconds while visible
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
   }
 
