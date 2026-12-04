@@ -305,6 +305,10 @@
     if (!profile) return;
     // First login: send the loan officer to the setup page until it has been completed once.
     if (!profile.setup_completed_at) { location.replace('/account?setup=1'); return; }
+    // Billing: without a trial, paid plan or comped account, send the LO to choose a plan. Fails open on errors.
+    if (window.LC_CONFIG && window.LC_CONFIG.BILLING_ENABLED) {
+      try { const { data: bill, error: be } = await client.rpc('billing_status'); if (!be && bill && bill.access === false) { location.replace('/account?billing=required'); return; } } catch {}
+    }
     branding = brandingFromProfile(profile);
     applyBranding(branding);
     const line = advisorLine(branding);

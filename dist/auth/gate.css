@@ -74,3 +74,12 @@ html.lc-locked body{visibility:hidden}
 
 .lc-dialog-x{position:absolute;top:10px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;font-size:28px;line-height:1;color:#5b6b78;cursor:pointer}
 .lc-dialog-x:hover,.lc-dialog-x:focus-visible{background:#eef2f5;color:var(--navy)}
+
+/* Billing (Account page) */
+.lc-billing-state{font-size:17px;font-weight:600;color:var(--navy,#122c44);margin:6px 0 14px}
+.lc-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:8px 0 16px}
+.lc-plan{border:1px solid #dce3e6;border-top:4px solid #aa7d36;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.lc-plan-name{font-weight:700;letter-spacing:1.2px;text-transform:uppercase;font-size:12px;color:#aa7d36}
+.lc-plan-price span{font:700 34px/1 Georgia,serif;color:#122c44}.lc-plan-price small{color:#5b6b78;margin-left:4px}
+.lc-plan .lc-btn{margin-top:auto}
+@media (max-width:640px){.lc-plans{grid-template-columns:1fr}}
